@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const KIT = here("./example");
 const kit = JSON.parse(readFileSync(`${KIT}/kit.json`, "utf8"));
+// The window is set in the computer's own letters. Here it gets the same ones everywhere, so that a width is a width.
+const INTER = `@font-face{font-family:Inter;src:url(data:font/woff2;base64,${readFileSync(here("../../starter/src/inter.woff2")).toString("base64")});font-weight:100 900}`;
 const answer = (page: Page, message: object) => page.evaluate((m) => window.postMessage({ pluginMessage: m }, "*"), message);
 const asked = (page: Page) => page.evaluate(() => (window as unknown as { asked: { ask: string; at?: number }[] }).asked.map(({ ask, at }) => (at === undefined ? ask : `${ask} ${at}`)));
 
@@ -16,6 +18,8 @@ test.beforeEach(async ({ page }) => {
     window.addEventListener("message", (e) => e.data.pluginMessage?.ask && seen.push(e.data.pluginMessage));
   });
   await page.goto(`file://${here("../ui.html")}`);
+  await page.addStyleTag({ content: INTER });
+  await page.evaluate(() => document.fonts.load("600 12px Inter"));
   await page.getByLabel("Choose the kit's folder").setInputFiles(KIT);
   await expect.poll(() => asked(page)).toEqual(["plan"]);
 });
@@ -231,4 +235,19 @@ test("all buttons are on one line, and a long list scrolls under them", async ({
   expect(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight])).toEqual([true, true]);
   const list = page.getByRole("list");
   expect(await list.evaluate((n) => n.scrollHeight > n.clientHeight && n.clientHeight > 300)).toBe(true);
+});
+
+test("where a computer's letters are wide, a button goes to the next line in one piece, and none leaves the window", async ({ page }) => {
+  const height = async (name: string) => (await button(page, name).boundingBox())!.height;
+  const one = await height("Draw");
+  await page.addStyleTag({ content: "*{letter-spacing:0.15em}" });
+  await answer(page, { say: "plan", project: "small 1.0.0", drawn: true, changes: [] });
+  await button(page, "Your changes").click();
+  await answer(page, { ...YOURS });
+  for (const name of ["Draw", "Check", "Compare", "Your changes", "Copy", "Save as a file", "Put the code's values back"]) {
+    expect(await height(name), name).toBe(one);
+    const { x, width } = (await button(page, name).boundingBox())!;
+    expect(x + width, name).toBeLessThanOrEqual(560 - 16);
+  }
+  expect((await page.locator(".choose").boundingBox())!.height).toBe(one);
 });
