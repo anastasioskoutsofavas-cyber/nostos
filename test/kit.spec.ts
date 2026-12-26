@@ -22,5 +22,12 @@ test("the kit in the starter is the one its code gives", () => {
     kit: { ...JSON.parse(readFileSync(join(kit, "kit.json"), "utf8")), commit: "" },
     pictures: readdirSync(join(kit, "pictures")).sort(),
   }));
+  // Two kinds of computer set the same letters a few hundredths of a pixel apart. Less than a tenth is the same size.
+  type Size = { width: number; height: number };
+  const sizes = (made: { kit: { components: { variants: { size: Size }[] }[] } }) => made.kit.components.flatMap((c) => c.variants.map((v) => v.size));
+  sizes(now).forEach((size, i) => {
+    const its = sizes(lies)[i];
+    for (const way of ["width", "height"] as const) if (its && Math.abs(size[way] - its[way]) < 0.1) size[way] = its[way];
+  });
   expect(now).toEqual(lies);
 });

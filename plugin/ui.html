@@ -9,8 +9,9 @@
   h1, h2, p, ul { margin: 0; font-size: inherit; }
   /* Two lines, so that the buttons under it stay put. */
   #said { min-height: 3em; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  button, .choose { font: inherit; font-weight: 600; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--figma-color-border-strong); background: none; color: inherit; cursor: pointer; }
+  /* The letters are the computer's own. Where they are wide, a button goes to the next line, in one piece. */
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, .choose { font: inherit; font-weight: 600; white-space: nowrap; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--figma-color-border-strong); background: none; color: inherit; cursor: pointer; }
   #draw:not(:disabled) { background: var(--figma-color-bg-brand); color: var(--figma-color-text-onbrand); border-color: transparent; }
   button:disabled { opacity: 0.5; cursor: default; }
   button:focus-visible, .choose:focus-within, #list:focus-visible { outline: 2px solid var(--figma-color-border-selected); outline-offset: 2px; }
