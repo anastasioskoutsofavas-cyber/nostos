@@ -32,6 +32,21 @@ test("it opens on the page that shows every part, and the groups come as the REA
   expect(groups).toEqual(["start", ...named]);
 });
 
+test("the first page has the whole height, and the others their controls under them", async ({ page }) => {
+  await page.route("http://starter.test/**", (route) => {
+    const file = `${starter}storybook-static${new URL(route.request().url()).pathname.replace(/\/$/, "/index.html")}`;
+    return existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+  });
+  const shown = async (id: string) => {
+    await page.goto(`http://starter.test/?path=/story/${id}`);
+    await expect(page.locator("#storybook-preview-iframe")).toBeVisible();
+    await expect(page.locator("iframe#storybook-preview-iframe").contentFrame().locator("#storybook-root > *").first()).toBeVisible();
+    return page.locator("#storybook-panel-root");
+  };
+  await expect(await shown(stories.find((id) => id.startsWith("actions-button--"))!)).toBeVisible();
+  await expect(await shown("start--all-together")).toBeHidden();
+});
+
 for (const theme of ["light", "dark"]) {
   for (const id of stories) {
     test(`${id}, ${theme}`, async ({ page }) => {
