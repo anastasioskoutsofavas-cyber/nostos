@@ -1,0 +1,53 @@
+.collapsible {
+  width: 100%;
+}
+
+.collapsible-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-small);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  font-weight: var(--weight-strong);
+  text-align: start;
+  cursor: pointer;
+
+  & svg {
+    flex: none;
+  }
+
+  &:hover {
+    background: var(--paper-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+  }
+
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
+  }
+}
+
+.collapsible-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 200ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+  }
+}
+
+/* The room at its sides is for the rings of what it holds. */
+.collapsible-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-1) var(--space-1);
+}

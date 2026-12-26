@@ -1,0 +1,15 @@
+// GitHub runs the browser's tests in parts, each with files of its own: none is left out, and none runs twice.
+import { readFileSync, readdirSync } from "node:fs";
+import { expect, test } from "vitest";
+
+const root = new URL("../", import.meta.url);
+
+test("each browser test runs in exactly one part of the checks", () => {
+  const checks = readFileSync(new URL(".github/workflows/checks.yml", root), "utf8");
+  const parts = [...checks.matchAll(/^ +files: (.+)$/gm)].map(([, files]) => files.trim().split(" "));
+  const tests = ["plugin", "test"].flatMap((folder) =>
+    readdirSync(new URL(folder, root), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".spec.ts")).map((file) => `${folder}/${file}`));
+  expect([parts.length, tests.length > 10]).toEqual([4, true]);
+  // As the command reads them: each is a pattern for a part of the path.
+  for (const file of tests) expect(parts.filter((files) => files.some((f) => new RegExp(f).test(file))), file).toHaveLength(1);
+});

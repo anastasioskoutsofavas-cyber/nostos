@@ -1,0 +1,34 @@
+.menubar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: fit-content;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+
+.menubar-item {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-small);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  cursor: default;
+
+  &:is(:hover, [data-popup-open]) {
+    background: var(--paper-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+  }
+
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
+  }
+}

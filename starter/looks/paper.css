@@ -1,0 +1,68 @@
+/* Every value the parts are made of. Change them here, or in Figma. */
+:root {
+  /* Colours */
+  --paper: #ffffff;
+  --paper-soft: #f5f5f4;
+  --paper-raised: #ffffff;
+  --ink: #1c1c1a;
+  --ink-soft: #62625d;
+  --line: #e2e2de;
+  --line-strong: #85857e;
+  --track: #85857e;
+  --accent: #1c1c1a;
+  --accent-soft: #3d3d39;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --focus: #2f6fed;
+  --veil: rgb(28 28 26 / 0.4);
+  --shade: rgb(28 28 26 / 0.14);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+
+  /* Size */
+  --control: 2.25rem;
+  --control-small: 1.75rem;
+  --mark: 1.125rem;
+  --radius-1: 0.25rem;
+  --radius-2: 0.5rem;
+  --radius-3: 0.75rem;
+  --opacity-disabled: 0.45;
+
+  /* Type */
+  --font: "Inter", system-ui, sans-serif;
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-title: 1.125rem;
+  --line-small: 1.125rem;
+  --line-body: 1.25rem;
+  --line-title: 1.5rem;
+  --weight-body: 400;
+  --weight-strong: 550;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #161615;
+  --paper-soft: #2c2c29;
+  --paper-raised: #1e1e1c;
+  --ink: #f1f1ee;
+  --ink-soft: #a8a8a1;
+  --line: #333330;
+  --line-strong: #7b7b74;
+  --track: #7b7b74;
+  --accent: #f1f1ee;
+  --accent-soft: #cfcfca;
+  --on-accent: #161615;
+  --danger: #ff8a80;
+  --focus: #7aa7ff;
+  --veil: rgb(0 0 0 / 0.6);
+  --shade: rgb(0 0 0 / 0.5);
+
+  color-scheme: dark;
+}

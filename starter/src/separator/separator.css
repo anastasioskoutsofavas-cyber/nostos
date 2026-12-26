@@ -1,0 +1,14 @@
+/* The line in a menu and the ones in a toolbar are this one too. Between things in a row it is as tall as a line of words. */
+.separator {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+
+  &[data-orientation="vertical"] {
+    align-self: center;
+    width: 1px;
+    height: var(--line-body);
+  }
+}

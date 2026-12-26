@@ -1,0 +1,69 @@
+/* Ink: black on white, and white on black. Every line is drawn, nothing is round, nothing casts a shadow.
+   Every value the parts are made of. Change them here, or in Figma. */
+:root {
+  /* Colours */
+  --paper: #ffffff;
+  --paper-soft: #ececec;
+  --paper-raised: #ffffff;
+  --ink: #000000;
+  --ink-soft: #595959;
+  --line: #000000;
+  --line-strong: #000000;
+  --track: #8c8c8c;
+  --accent: #000000;
+  --accent-soft: #404040;
+  --on-accent: #ffffff;
+  --danger: #c4001a;
+  --focus: #0050ff;
+  --veil: rgb(255 255 255 / 0.8);
+  --shade: rgb(0 0 0 / 0);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+
+  /* Size */
+  --control: 2.25rem;
+  --control-small: 1.75rem;
+  --mark: 1.125rem;
+  --radius-1: 0;
+  --radius-2: 0;
+  --radius-3: 0;
+  --opacity-disabled: 0.45;
+
+  /* Type */
+  --font: "Inter", system-ui, sans-serif;
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-title: 1.125rem;
+  --line-small: 1.125rem;
+  --line-body: 1.25rem;
+  --line-title: 1.5rem;
+  --weight-body: 400;
+  --weight-strong: 550;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #000000;
+  --paper-soft: #262626;
+  --paper-raised: #000000;
+  --ink: #ffffff;
+  --ink-soft: #a6a6a6;
+  --line: #ffffff;
+  --line-strong: #ffffff;
+  --track: #737373;
+  --accent: #ffffff;
+  --accent-soft: #c4c4c4;
+  --on-accent: #000000;
+  --danger: #ff7a85;
+  --focus: #6b9bff;
+  --veil: rgb(0 0 0 / 0.8);
+  --shade: rgb(0 0 0 / 0);
+
+  color-scheme: dark;
+}

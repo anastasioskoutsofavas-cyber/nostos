@@ -1,0 +1,16 @@
+.progress-track {
+  overflow: hidden;
+}
+
+/* Nobody knows how far it is: a piece goes back and forth, and stands in the middle for whoever asks for less motion. */
+.progress-filled[data-indeterminate] {
+  width: 40%;
+  height: 100%;
+  translate: 75%;
+  animation: progress-waits 1200ms ease-in-out infinite alternate;
+}
+
+@keyframes progress-waits {
+  from { translate: 0; }
+  to { translate: 150%; }
+}

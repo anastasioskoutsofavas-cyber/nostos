@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.field-label {
+  font-weight: var(--weight-strong);
+
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+  }
+}
+
+.field-help,
+.field-error {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: var(--line-small);
+}
+
+/* What is wrong takes the place of the help, which is still read out. */
+.field-help:has(+ .field-error) {
+  display: none;
+}
+
+.field-error {
+  color: var(--danger);
+}

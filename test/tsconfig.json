@@ -1,0 +1,5 @@
+{
+  "extends": "../plugin/test/tsconfig.json",
+  "include": ["."],
+  "exclude": ["skill"]
+}

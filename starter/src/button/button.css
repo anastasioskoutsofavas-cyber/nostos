@@ -1,0 +1,52 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+
+  & svg {
+    flex: none;
+  }
+
+  &:hover {
+    background: var(--paper-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
+  }
+
+  /* A toggle that is on looks so too. `data-pressed` is also on a button whose menu is open. */
+  &:is([data-kind="primary"], [aria-pressed="true"]) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    &:hover {
+      border-color: var(--accent-soft);
+      background: var(--accent-soft);
+    }
+  }
+
+  &[data-kind="quiet"] {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover {
+      background: var(--paper-soft);
+    }
+  }
+}

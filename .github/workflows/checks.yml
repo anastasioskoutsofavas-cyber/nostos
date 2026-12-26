@@ -1,0 +1,128 @@
+# What every pull request must pass before it merges, and main again after each merge.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            starter/package-lock.json
+
+      # The starter stands on its own, as people get it.
+      - name: Install
+        run: npm ci && npm ci --prefix starter
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+  # What the plugin draws, in a copy of Figma of our own, and what the skill reads and writes. In three parts, side by side.
+  unit:
+    name: unit (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # for what hangs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            starter/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test -- --shard=${{ matrix.part }}/3
+
+  # What the skill measures, the plugin's window, each of the starter's examples in both themes and in each look, its kit
+  # made again, and the promise kept from its zip. In four parts that take about as long, side by side.
+  browser:
+    name: browser (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Which files each part runs. A test sees to it that none is left out.
+        include:
+          - part: plugin
+            files: plugin/test/ test/from-the-zip
+          - part: skill
+            files: test/skill/ test/kit
+          - part: starter
+            files: test/stories test/states test/works test/copied
+          - part: looks
+            files: test/looks test/narrow
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # for what hangs
+    steps:
+      # With its history: a kit names the last commit that changed the code it was made from.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            starter/package-lock.json
+
+      - name: Install
+        run: npm ci && npm ci --prefix starter
+
+      # The plugin, and the starter's Storybook.
+      - name: Build
+        run: npm run build
+
+      - name: Browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:browser -- ${{ matrix.files }}
+
+  # The one check the main branch asks for: it passes when every job above did.
+  checks:
+    name: checks
+    needs: [code, unit, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        run: test "${{ needs.code.result }}" = success && test "${{ needs.unit.result }}" = success && test "${{ needs.browser.result }}" = success

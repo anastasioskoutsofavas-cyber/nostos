@@ -1,0 +1,17 @@
+.preview-card {
+  gap: var(--space-3);
+}
+
+.preview-card-picture {
+  display: flex;
+  flex: none;
+  border-radius: var(--radius-1);
+  background: var(--paper-soft);
+  overflow: hidden;
+}
+
+.preview-card-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}

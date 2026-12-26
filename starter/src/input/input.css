@@ -1,0 +1,72 @@
+/* The box to write in: an input by itself, or round an input with something before or after it. A select's button is one too. */
+.input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+
+  &:has(> :is(.icon-button, .input-ends, .input-arrow):last-child) {
+    padding-right: 0.1875rem;
+  }
+
+  &:is(:focus-visible, :has(> :focus-visible:not(.icon-button))) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  &[data-invalid] {
+    border-color: var(--danger);
+  }
+
+  /* All of it once, not its buttons again. */
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+
+    & .icon-button {
+      opacity: 1;
+    }
+  }
+
+  &::placeholder,
+  & > ::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+}
+
+/* The input in a box that holds more. */
+.input-line {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+.input-start {
+  display: flex;
+  flex: none;
+  color: var(--ink-soft);
+}
+
+/* The last thing in the box: a small button, two of them, or an arrow that only shows. */
+.input-ends {
+  display: flex;
+}
+
+.input-arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-small);
+  height: var(--control-small);
+  color: var(--ink-soft);
+}

@@ -1,0 +1,24 @@
+/* A box to write in, as a button. */
+.select {
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--paper-soft);
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+  }
+}
+
+.select-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] {
+    color: var(--ink-soft);
+  }
+}

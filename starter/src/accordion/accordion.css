@@ -1,0 +1,66 @@
+.accordion {
+  width: 100%;
+}
+
+.accordion-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.accordion-top {
+  margin: 0;
+  font: inherit;
+}
+
+.accordion-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  font-weight: var(--weight-strong);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--paper-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  /* The answer under one that is open is still there to be read. */
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
+  }
+
+  & svg {
+    flex: none;
+    color: var(--ink-soft);
+  }
+}
+
+.accordion-title {
+  flex: 1;
+}
+
+.accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 200ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+  }
+}
+
+.accordion-text {
+  padding: var(--space-1) var(--space-2) var(--space-4);
+  color: var(--ink-soft);
+}

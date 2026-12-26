@@ -1,0 +1,47 @@
+/* A box beside what opens it. A preview card is one too. */
+.popover-place {
+  z-index: 1;
+}
+
+.popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 17.5rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  max-height: var(--available-height);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+  box-shadow: 0 8px 24px var(--shade);
+  overflow-y: auto;
+  transition: opacity 120ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.popover-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--weight-strong);
+}
+
+.popover-text {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.popover-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}

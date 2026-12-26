@@ -1,0 +1,35 @@
+.tooltip-place {
+  z-index: 1;
+}
+
+.tooltip {
+  display: flex;
+  max-width: 15rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-1);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text-small);
+  line-height: var(--line-small);
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+.tooltip-arrow {
+  display: flex;
+  color: var(--ink);
+
+  &[data-side="top"] {
+    bottom: -6px;
+  }
+
+  &[data-side="bottom"] {
+    top: -6px;
+    rotate: 180deg;
+  }
+}

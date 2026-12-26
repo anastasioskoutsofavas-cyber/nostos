@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["skills", "test/skill", "playwright.config.ts", "vitest.config.ts"],
+  "exclude": ["**/node_modules", "**/dist"]
+}

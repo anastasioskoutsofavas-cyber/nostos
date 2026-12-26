@@ -1,0 +1,28 @@
+{
+  "name": "starter",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static --quiet",
+    "typecheck": "tsc",
+    "kit": "node ../skills/figma-design-system/scripts/generate.mjs figma/settings.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@storybook/react-vite": "11.0.7",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "storybook": "11.0.7",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}

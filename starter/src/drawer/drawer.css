@@ -1,0 +1,47 @@
+.drawer-place {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer {
+  width: 22.5rem;
+  max-width: calc(100vw - 3rem);
+  height: 100%;
+  padding: var(--space-6);
+  border-left: 1px solid var(--line);
+  background: var(--paper-raised);
+  box-shadow: 0 16px 48px var(--shade);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  translate: var(--drawer-swipe-movement-x, 0) 0;
+  transition: translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* It follows the finger. */
+  &[data-swiping] {
+    transition: none;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: 100% 0;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

@@ -1,0 +1,19 @@
+.listbox {
+  padding: var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+
+  & > .option:focus-visible {
+    outline: 2px solid var(--focus);
+  }
+
+  /* The whole list once, not each line again. */
+  &[data-disabled] {
+    opacity: var(--opacity-disabled);
+
+    & > .option {
+      opacity: 1;
+    }
+  }
+}
