@@ -12,4 +12,5 @@ const Tides = (props: Partial<PreviewCardProps>) => (
 
 export default { title: "Over the page/Preview card" };
 export const Open = () => <Tides defaultOpen />;
+export const Above = () => <Tides side="top" align="start" defaultOpen />;
 export const Closed = () => <Tides />;

@@ -97,6 +97,22 @@ test("a kit takes the place of the last one, and its old pictures go", () => {
   expect(JSON.parse(readFileSync(join(out, "kit.json"), "utf8")).components[0].variants).toHaveLength(2);
 });
 
+test("a look the code left as it was keeps its size, though another computer sets its letters a little narrower", () => {
+  const button = (width: number, words = "Save", height = 36) => ({ look: { Theme: "Light", State: "Rest" }, size: { width, height }, picture: "pictures/a.png", tree: layer("button", { layers: [layer("label", { kind: "text", words })] }) });
+  const sizes = (...looks: object[]) => {
+    write(folder, { ...made("a"), kit: { format: 1, components: [{ key: "button", variants: looks }] } as unknown as Kit });
+    return JSON.parse(readFileSync(join(folder, "kit.json"), "utf8")).components[0].variants.map((v: { size: object }) => v.size);
+  };
+  expect(sizes(button(66.96875))).toEqual([{ width: 66.96875, height: 36 }]);
+  expect(sizes(button(66.9609375))).toEqual([{ width: 66.96875, height: 36 }]);
+  // Whatever the code changed is written: another word, or a whole pixel.
+  expect(sizes(button(66.9609375, "Sent"))).toEqual([{ width: 66.9609375, height: 36 }]);
+  expect(sizes(button(67.9609375, "Sent"))).toEqual([{ width: 67.9609375, height: 36 }]);
+  expect(sizes(button(67.953125, "Sent", 37))).toEqual([{ width: 67.953125, height: 37 }]);
+  // One that is new has nothing to keep.
+  expect(sizes(button(67.9609375, "Sent", 37), { ...button(66.5), look: { Theme: "Light", State: "Hover" } })).toEqual([{ width: 67.953125, height: 37 }, { width: 66.5, height: 36 }]);
+});
+
 test("a folder with other work in it is refused, by name, and nothing in it is touched", () => {
   mkdirSync(join(folder, "pictures"));
   writeFileSync(join(folder, "pictures", "holiday.png"), "mine");

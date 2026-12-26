@@ -12,19 +12,19 @@ import "./toast.css";
  */
 export const toast = Base.createToastManager();
 
-export type ToastsProps = Omit<Base.Provider.Props, "toastManager">;
+export type ToastsProps = Omit<Base.Provider.Props, "toastManager"> & { label?: string; closeLabel?: string };
 
 /** The place where they show. It stands in the page once. */
-export const Toasts = ({ children, ...props }: ToastsProps) => (
+export const Toasts = ({ label = "Notifications", closeLabel = "Close", children, ...props }: ToastsProps) => (
   <Base.Provider toastManager={toast} {...props}>
     {children}
     <Base.Portal>
-      <Base.Viewport className="toasts"><Shown /></Base.Viewport>
+      <Base.Viewport className="toasts" aria-label={label}><Shown closeLabel={closeLabel} /></Base.Viewport>
     </Base.Portal>
   </Base.Provider>
 );
 
-const Shown = () =>
+const Shown = ({ closeLabel }: { closeLabel: string }) =>
   Base.useToastManager().toasts.map((t) => (
     <Base.Root className="toast" key={t.id} toast={t}>
       <Base.Content className="toast-content">
@@ -33,7 +33,7 @@ const Shown = () =>
           <Base.Description className="toast-text" />
         </div>
         <Base.Action render={<Button />} />
-        <Base.Close className="icon-button" aria-label="Close"><Cross /></Base.Close>
+        <Base.Close className="icon-button" aria-label={closeLabel}><Cross /></Base.Close>
       </Base.Content>
     </Base.Root>
   ));

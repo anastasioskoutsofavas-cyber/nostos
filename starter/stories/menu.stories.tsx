@@ -10,3 +10,9 @@ export const Open = () => (
     <MenuItem keys="⌘⌫" disabled>Delete</MenuItem>
   </Menu>
 );
+export const Above = () => (
+  <Menu trigger={<Button>File</Button>} side="top" align="end" defaultOpen modal={false}>
+    <MenuItem>New</MenuItem>
+    <MenuItem>Duplicate</MenuItem>
+  </Menu>
+);

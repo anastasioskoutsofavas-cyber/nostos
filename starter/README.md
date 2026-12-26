@@ -78,6 +78,7 @@ import { Button } from "./src/button/Button";
 - Give your app's root `isolation: isolate`. What opens then always stands over the page.
 - Put `data-theme="dark"` on the page's root for the dark theme.
 - A `className` you give a part comes beside its own.
+- The words a part says by itself, such as Close, can be given to it in another language. The page In another language, under Start in the Storybook, shows them.
 - In Next.js, load the two files in your root layout. The parts that need `"use client"` have it.
 
 ## What is where

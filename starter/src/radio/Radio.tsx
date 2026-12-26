@@ -16,7 +16,9 @@ export const Radio = ({ label, ...props }: RadioProps) => (
   </label>
 );
 
-export const RadioGroup = ({ label, children, ...props }: BaseGroup.Props & { label: string }) => {
+export type RadioGroupProps = BaseGroup.Props & { label: string };
+
+export const RadioGroup = ({ label, children, ...props }: RadioGroupProps) => {
   const id = useId();
   return (
     <BaseGroup aria-labelledby={id} {...props} className={classes("radio-group", props.className)}>

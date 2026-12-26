@@ -213,3 +213,28 @@ export const AllTogether = () => (
     </main>
   </Toasts>
 );
+
+const harbours = [{ value: "pir", label: "Πειραιάς" }, { value: "raf", label: "Ραφήνα" }, { value: "lav", label: "Λαύριο" }];
+
+/** Every word a part says by itself, some of them only to who can't see its icon, in another language. */
+export const InAnotherLanguage = () => (
+  <Toasts label="Ειδοποιήσεις" closeLabel="Κλείσιμο">
+    <main className="start" lang="el">
+      <section className="start-sheet">
+        <h1>Νέα κράτηση</h1>
+        <Field label="Λιμάνι"><Combobox options={harbours} placeholder="Γράψτε για να βρείτε" triggerLabel="Εμφάνιση όλων" empty="Κανένα λιμάνι με αυτό το όνομα" /></Field>
+        <Field label="Πλοίο"><Autocomplete items={["Αστερία", "Μαϊστράλι", "Πούλια"]} empty="Κανένα πλοίο με αυτό το όνομα" /></Field>
+        <Field label="Επιβάτες"><NumberField defaultValue={2} min={1} roleDescription="Πεδίο αριθμού" decrementLabel="Μείωση" incrementLabel="Αύξηση" /></Field>
+        <Slider label="Ώρα αναχώρησης" defaultValue={[6, 18]} max={24} endLabels={["από", "έως"]} />
+        <Field label="Κωδικός πρόσβασης"><PasswordField toggleLabel="Εμφάνιση κωδικού" /></Field>
+        <Field label="Κωδικός επιβεβαίωσης"><OtpField length={6} digitLabel={(n, of) => `Ψηφίο ${n} από ${of}`} /></Field>
+        <div className="start-buttons">
+          <Drawer trigger={<Button>Φίλτρα</Button>} title="Φίλτρα" closeLabel="Κλείσιμο">
+            <Field label="Λιμάνι άφιξης"><Input /></Field>
+          </Drawer>
+          <Button kind="primary" onClick={() => void toast.add({ title: "Η κράτηση έγινε", description: "Θα τη βρείτε στα ταξίδια σας." })}>Κράτηση</Button>
+        </div>
+      </section>
+    </main>
+  </Toasts>
+);

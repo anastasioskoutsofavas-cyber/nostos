@@ -1,8 +1,9 @@
 // Opens an example in a browser, still and at twice the density, in the theme and the state asked for. At normal density
 // a browser draws a 1.5px line as 1px and says so when asked; at twice, it is 1.5.
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { fontFirst } from "./translate.mjs";
 
@@ -30,6 +31,15 @@ export const sessionOf = (page) => {
   return session;
 };
 
+/** How a project puts in a package and runs it, by the lock file it keeps: another one's command would leave two of them. */
+const PUTS_IN = { "pnpm-lock.yaml": ["pnpm add --save-dev", "pnpm exec"], "yarn.lock": ["yarn add --dev", "yarn"], "bun.lock": ["bun add --dev", "bunx"], "bun.lockb": ["bun add --dev", "bunx"], "package-lock.json": ["npm install --save-dev", "npx"] };
+/** By the nearest one, in the folder or in one it is in. @param {string} from @returns {string[]} */
+function putsIn(from) {
+  const [, how] = Object.entries(PUTS_IN).find(([lock]) => existsSync(join(from, lock))) ?? [];
+  const up = dirname(resolve(from));
+  return how ?? (up === resolve(from) ? PUTS_IN["package-lock.json"] : putsIn(up));
+}
+
 /** Playwright, from the project the skill is used in. @param {string} from @returns {typeof import("playwright")} */
 function playwright(from) {
   const require = createRequire(join(from, "package.json"));
@@ -40,7 +50,8 @@ function playwright(from) {
       // The next name, then the sentence below.
     }
   }
-  throw new Error(`Playwright isn't installed in ${from}. Run: npm install --save-dev @playwright/test && npx playwright install chromium`);
+  const [add, run] = putsIn(from);
+  throw new Error(`Playwright isn't installed in ${from}. Run: ${add} @playwright/test && ${run} playwright install chromium`);
 }
 
 /** So many pages are shown side by side: each is drawn by a process of its own, and one is left to all else. */

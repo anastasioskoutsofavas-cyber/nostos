@@ -44,7 +44,7 @@ test("the first page has the whole height, and the others their controls under t
     return page.locator("#storybook-panel-root");
   };
   await expect(await shown(stories.find((id) => id.startsWith("actions-button--"))!)).toBeVisible();
-  await expect(await shown("start--all-together")).toBeHidden();
+  for (const id of stories.filter((id) => id.startsWith("start--"))) await expect(await shown(id)).toBeHidden();
 });
 
 for (const theme of ["light", "dark"]) {

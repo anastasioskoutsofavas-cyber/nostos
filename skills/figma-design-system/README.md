@@ -25,6 +25,8 @@ Every size and colour is measured in a browser from your own examples, and tied 
 
 When the code changes, make the kit again and draw again in the same file. The plugin lists what differs and changes only that. What you changed or added in the file yourself stays.
 
+Anyone in the team can make it. Two kinds of computer draw the same letters a little differently, so the pictures may change with the computer. The rest of the kit changes only with the code.
+
 ## From Figma back to the code
 
 1. Change what you like in the drawn file: a colour, a size, which token a part takes, a text style. Make a new token, or double a look of a part and give it a name of its own.

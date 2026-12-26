@@ -4,8 +4,10 @@ import { classes } from "../classes";
 import { MenuWindow } from "../menu/Menu";
 import "./menubar.css";
 
+export type MenubarProps = Base.Props;
+
 /** The menus of a whole tool, side by side. */
-export const Menubar = (props: Base.Props) => <Base {...props} className={classes("menubar", props.className)} />;
+export const Menubar = (props: MenubarProps) => <Base {...props} className={classes("menubar", props.className)} />;
 
 export type MenubarItemProps = Omit<Menu.Root.Props, "children"> & { label: string; children: React.ReactNode };
 

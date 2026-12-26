@@ -13,3 +13,7 @@ export const Open = {
   ),
   play: asByPointer(".popover"),
 };
+export const Beside = {
+  render: () => <Popover trigger={<Button>Size</Button>} title="Size of the picture" text="In millimetres, as it prints." side="right" align="start" defaultOpen />,
+  play: asByPointer(".popover"),
+};
