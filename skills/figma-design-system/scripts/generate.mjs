@@ -477,13 +477,19 @@ async function taken(page, box, root) {
   }
 }
 
-/** The pictures a kit in this folder names, or nothing when what is there isn't a kit. @param {string} out @returns {string[] | undefined} */
+/** A look without its size, to tell whether anything else of it is another. @param {string} part @param {import("./kit-format.mjs").Variant} look */
+const butForSize = (part, look) => JSON.stringify([part, { ...look, size: null }]);
+
+/** The pictures a kit in this folder names, and the size of each of its looks, or nothing when what is there isn't a kit. @param {string} out */
 function lastKit(out) {
   try {
     /** @type {Kit} */
     const old = JSON.parse(readFileSync(join(out, "kit.json"), "utf8"));
     if (typeof old.format !== "number") return;
-    return old.components.flatMap((c) => c.variants.map((v) => v.picture)).filter((p) => /^pictures\/[^/\\]+\.png$/.test(p));
+    return {
+      pictures: old.components.flatMap((c) => c.variants.map((v) => v.picture)).filter((p) => /^pictures\/[^/\\]+\.png$/.test(p)),
+      sizes: new Map(old.components.flatMap((c) => c.variants.map((v) => /** @type {const} */ ([butForSize(c.key, v), v.size])))),
+    };
   } catch {
     // No kit.json, or not one of these.
   }
@@ -503,22 +509,38 @@ export function roomFor(out) {
   if (others.length) throw new Error(`${out} holds other files (${others.slice(0, 3).join(", ")}${others.length > 3 ? " and more" : ""}). Name a folder of the kit's own as "out" in the settings. Nothing was written.`);
 }
 
+/**
+ * Two kinds of computer set the same letters a little wider or narrower, by less than a pixel in all. A look that is as it
+ * was in all else keeps its size, so that a kit made again on another one says only what changed in the code.
+ * @param {Kit} kit @param {ReturnType<typeof lastKit>} last @returns {Kit}
+ */
+const asItWas = (kit, last) => ({
+  ...kit,
+  components: kit.components.map((c) => ({
+    ...c,
+    variants: c.variants.map((v) => {
+      const was = last?.sizes.get(butForSize(c.key, v));
+      return was && Math.abs(v.size.width - was.width) < 1 && Math.abs(v.size.height - was.height) < 1 ? { ...v, size: was } : v;
+    }),
+  })),
+});
+
 /** Writes the kit and its pictures in place of the last. Only what the last kit named is taken away. @param {string} out @param {{ kit: Kit, pictures: Map<string, Buffer> }} made */
 export function write(out, { kit, pictures }) {
   roomFor(out);
-  const old = lastKit(out) ?? [];
+  const last = lastKit(out);
   mkdirSync(join(out, "pictures"), { recursive: true });
   // Beside its place first, so that a kit cut short leaves the last one whole.
   const fresh = mkdtempSync(join(dirname(out), ".kit-"));
   try {
     mkdirSync(join(fresh, "pictures"));
     for (const [name, picture] of pictures) writeFileSync(join(fresh, name), picture);
-    writeFileSync(join(fresh, "kit.json"), `${JSON.stringify(kit, null, 1)}\n`);
+    writeFileSync(join(fresh, "kit.json"), `${JSON.stringify(asItWas(kit, last), null, 1)}\n`);
     for (const name of [...pictures.keys(), "kit.json"]) renameSync(join(fresh, name), join(out, name));
   } finally {
     rmSync(fresh, { recursive: true, force: true });
   }
-  for (const name of old) if (!pictures.has(name)) rmSync(join(out, name), { force: true });
+  for (const name of last?.pictures ?? []) if (!pictures.has(name)) rmSync(join(out, name), { force: true });
 }
 
 /**
