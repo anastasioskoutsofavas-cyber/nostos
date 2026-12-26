@@ -8,7 +8,7 @@ It works on a free Figma account. It is free itself, and nothing leaves your com
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="pictures/round-trip.png">
-  <img src="pictures/round-trip.gif" width="1280" height="800" alt="In Figma, the colour accent goes from black to purple, and every button follows. The plugin says that one change in words. In the code, one line is another, and the page has the new colour.">
+  <img src="pictures/round-trip.gif" width="1280" alt="In Figma, the colour accent goes from black to purple, and every button follows. The plugin says that one change in words. In the code, one line is another, and the page has the new colour.">
 </picture>
 
 *The starter, drawn in Figma. The six seconds the plugin takes to look through the file are cut out.*
