@@ -1,6 +1,6 @@
 // Each part does what it is for, by keyboard or by pointer. Base UI tests its own behaviour; this finds a part of the
 // starter that gets in its way.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { show } from "./starter.ts";
 
 test("a form says at each field what is missing, and goes to the first", async ({ page }) => {
@@ -171,6 +171,68 @@ test("a popover opens beside its button, and Escape closes it", async ({ page })
   await expect(popover).toHaveCount(0);
   await button(page, "Size").click();
   await expect(popover.getByRole("textbox").first()).toBeFocused();
+});
+
+test("what opens beside something opens at the side it is told to, and a tooltip's arrow points there", async ({ page }) => {
+  const boxOf = (l: Locator) => l.evaluate((el) => el.getBoundingClientRect().toJSON() as { left: number; right: number; top: number; bottom: number });
+  type Box = Awaited<ReturnType<typeof boxOf>>;
+  /** At which side of another box it lies. */
+  const sideOf = (it: Box, of: Box) => (it.bottom <= of.top + 0.5 ? "top" : it.left >= of.right - 0.5 ? "right" : it.top >= of.bottom - 0.5 ? "bottom" : it.right <= of.left + 0.5 ? "left" : "over it");
+
+  await show(page, "over-the-page-tooltip--sides");
+  for (const [side, back, name] of [["top", "bottom", "Top"], ["right", "left", "Right"], ["bottom", "top", "Bottom"], ["left", "right", "Left"]] as const) {
+    await page.keyboard.press("Tab");
+    const tooltip = page.locator(".tooltip", { hasText: side });
+    await expect(tooltip).toBeVisible();
+    const [its, opener, arrow] = await Promise.all([boxOf(tooltip), boxOf(button(page, name)), boxOf(tooltip.locator(".tooltip-arrow path"))]);
+    expect([side, sideOf(its, opener), sideOf(arrow, its), sideOf(opener, arrow)]).toEqual([side, side, back, back]);
+    const gap = { top: arrow.top - its.bottom, right: its.left - arrow.right, bottom: its.top - arrow.bottom, left: arrow.left - its.right }[side];
+    expect(Math.abs(gap)).toBeLessThan(0.5);
+    const across = side === "top" || side === "bottom";
+    const middle = (b: Box) => (across ? b.left + b.right : b.top + b.bottom) / 2;
+    expect(Math.abs(middle(arrow) - middle(opener))).toBeLessThan(1);
+  }
+
+  for (const [story, opened, opener, side, edge] of [
+    ["over-the-page-popover--beside", ".popover", "button", "right", "top"],
+    ["over-the-page-preview-card--above", ".popover", "a", "top", "left"],
+    ["menus-menu--above", ".menu", "button", "top", "right"],
+  ] as const) {
+    await show(page, story);
+    await page.waitForTimeout(300);
+    const [its, by] = [await boxOf(page.locator(opened)), await boxOf(page.locator(`#storybook-root ${opener}`))];
+    expect([story, sideOf(its, by), Math.abs(its[edge] - by[edge]) < 1]).toEqual([story, side, true]);
+  }
+});
+
+test("every word a part says by itself can be in another language", async ({ page }) => {
+  await show(page, "start--in-another-language");
+  /** What is there to read or to hear, and isn't Greek. */
+  const others = () => page.evaluate(() => {
+    const heard = ["aria-label", "aria-roledescription", "aria-valuetext", "aria-description", "placeholder", "title", "alt"];
+    return [...document.querySelectorAll("body *")]
+      .filter((el) => !el.closest("script, style, .sb-wrapper, #storybook-docs"))
+      .flatMap((el) => [...[...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent), ...heard.map((name) => el.getAttribute(name))])
+      // The one that Base UI keeps to itself: its own button that closes an open list, for a screen reader.
+      .filter((words) => /[a-z]/i.test(words ?? "") && words !== "Dismiss");
+  });
+  expect(await others()).toEqual([]);
+  await button(page, "Εμφάνιση κωδικού").click();
+  await button(page, "Εμφάνιση όλων").click();
+  await expect(page.getByRole("option", { name: "Ραφήνα" })).toBeVisible();
+  expect(await others()).toEqual([]);
+  await page.getByLabel("Λιμάνι", { exact: true }).fill("ω");
+  await expect(page.getByText("Κανένα λιμάνι με αυτό το όνομα")).toBeVisible();
+  expect(await others()).toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Πλοίο").fill("ω");
+  await expect(page.getByText("Κανένα πλοίο με αυτό το όνομα")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button(page, "Κράτηση").click();
+  await button(page, "Φίλτρα").click();
+  await expect(page.getByRole("dialog", { name: "Φίλτρα" })).toBeVisible();
+  await expect(page.getByText("Η κράτηση έγινε")).toBeVisible();
+  expect(await others()).toEqual([]);
 });
 
 test("a preview card shows for the pointer and for the keyboard, and its link stays a link", async ({ page }) => {

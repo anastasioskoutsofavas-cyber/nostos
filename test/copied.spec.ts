@@ -49,6 +49,12 @@ test("a class someone gives a part comes beside its own", async ({ page }) => {
   await expect(page.locator("form")).toHaveClass("form start-sheet");
 });
 
+test("every part gives out the type of its props, for whoever builds on it", () => {
+  const inFolders = parts.filter((file) => file.includes("/"));
+  const lacking = inFolders.flatMap((file) => [...read(file).matchAll(/^export const ([A-Z]\w*) = \((?!\))/gm)].filter(([, name]) => !new RegExp(`^export type ${name}Props\\b`, "m").test(read(file))).map(([, name]) => name));
+  expect(lacking).toEqual([]);
+});
+
 test("a part that a server can't make by itself says so, for a page that is made on one", () => {
   // From there no function can be handed to Base UI, and nothing is kept from one render to the next. An id is.
   const forTheBrowser = (node: ts.Node) => {

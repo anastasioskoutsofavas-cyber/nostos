@@ -5,14 +5,14 @@ import { classes } from "../classes";
 import { Eye, EyeOff } from "../icons";
 import "../input/input.css";
 
-export type PasswordFieldProps = Base.Input.Props & Pick<Base.Root.Props, "revealed" | "defaultRevealed" | "onRevealedChange">;
+export type PasswordFieldProps = Base.Input.Props & Pick<Base.Root.Props, "revealed" | "defaultRevealed" | "onRevealedChange"> & { toggleLabel?: string };
 
 /** A line for a password, with a button that shows it. */
-export const PasswordField = ({ revealed, defaultRevealed, onRevealedChange, ...props }: PasswordFieldProps) => (
+export const PasswordField = ({ revealed, defaultRevealed, onRevealedChange, toggleLabel = "Show password", ...props }: PasswordFieldProps) => (
   <Base.Root {...{ revealed, defaultRevealed, onRevealedChange }}>
     <Base.Group className="input">
       <Base.Input {...props} className={classes("input-line", props.className)} />
-      <Base.Toggle className="icon-button" aria-label="Show password">
+      <Base.Toggle className="icon-button" aria-label={toggleLabel}>
         <Base.ToggleIndicator className="input-start" match="off"><EyeOff /></Base.ToggleIndicator>
         <Base.ToggleIndicator className="input-start" match="on"><Eye /></Base.ToggleIndicator>
       </Base.Toggle>

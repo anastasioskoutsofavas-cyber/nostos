@@ -5,8 +5,10 @@ import { classes } from "../classes";
 import { Dash, Plus } from "../icons";
 import "./accordion.css";
 
+export type AccordionProps = Base.Root.Props;
+
 /** Questions with their answers under them, one open at a time, or more with `multiple`. The browser's own search finds the closed ones too. */
-export const Accordion = (props: Base.Root.Props) => <Base.Root hiddenUntilFound {...props} className={classes("accordion", props.className)} />;
+export const Accordion = (props: AccordionProps) => <Base.Root hiddenUntilFound {...props} className={classes("accordion", props.className)} />;
 
 export type AccordionItemProps = Omit<Base.Item.Props, "title" | "children"> & { title: string; children: React.ReactNode };
 

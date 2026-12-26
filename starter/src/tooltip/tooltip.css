@@ -32,4 +32,15 @@
     top: -6px;
     rotate: 180deg;
   }
+
+  /* Turned, it is 6 wide in the middle of its 12. */
+  &[data-side="left"] {
+    right: -9px;
+    rotate: -90deg;
+  }
+
+  &[data-side="right"] {
+    left: -9px;
+    rotate: 90deg;
+  }
 }

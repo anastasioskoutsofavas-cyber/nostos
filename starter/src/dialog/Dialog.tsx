@@ -1,8 +1,8 @@
 import { Dialog as Base } from "@base-ui/react/dialog";
 import "./dialog.css";
 
-type Shown = { title: string; text?: string; children?: React.ReactNode; buttons?: React.ReactNode };
-export type DialogProps = Omit<Base.Root.Props, "children"> & Shown & { trigger?: React.ReactElement };
+export type DialogWindowProps = { title: string; text?: string; children?: React.ReactNode; buttons?: React.ReactNode };
+export type DialogProps = Omit<Base.Root.Props, "children"> & DialogWindowProps & { trigger?: React.ReactElement };
 
 /** What it asks for goes in `children`, and its `buttons` at the end. Wrap one that closes it in `DialogClose`. */
 export const Dialog = ({ trigger, title, text, children, buttons, ...props }: DialogProps) => (
@@ -13,7 +13,7 @@ export const Dialog = ({ trigger, title, text, children, buttons, ...props }: Di
 );
 
 /** The window itself, which an alert dialog shows too. */
-export const DialogWindow = ({ title, text, children, buttons }: Shown) => (
+export const DialogWindow = ({ title, text, children, buttons }: DialogWindowProps) => (
   <Base.Portal>
     <Base.Backdrop className="dialog-veil" />
     <Base.Popup className="dialog">
@@ -25,4 +25,6 @@ export const DialogWindow = ({ title, text, children, buttons }: Shown) => (
   </Base.Portal>
 );
 
-export const DialogClose = ({ children }: { children: React.ReactElement }) => <Base.Close render={children} />;
+export type DialogCloseProps = { children: React.ReactElement };
+
+export const DialogClose = ({ children }: DialogCloseProps) => <Base.Close render={children} />;

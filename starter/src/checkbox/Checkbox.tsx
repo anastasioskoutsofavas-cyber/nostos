@@ -19,8 +19,10 @@ export const Checkbox = ({ label, ...props }: CheckboxProps) => (
   </label>
 );
 
+export type CheckboxGroupProps = BaseGroup.Props & { label: string };
+
 /** A few to tick. Give it `allValues`, and the checkbox in it with `parent` ticks them all. */
-export const CheckboxGroup = ({ label, children, ...props }: BaseGroup.Props & { label: string }) => {
+export const CheckboxGroup = ({ label, children, ...props }: CheckboxGroupProps) => {
   const id = useId();
   return (
     <BaseGroup aria-labelledby={id} {...props} className={classes("checkbox-group", props.className)}>

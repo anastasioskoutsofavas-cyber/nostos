@@ -3,8 +3,10 @@ import { classes } from "../classes";
 import { Down } from "../icons";
 import "./navigation-menu.css";
 
+export type NavigationMenuProps = Base.Root.Props;
+
 /** The pages of a site, in a bar. Give it an `aria-label`: a page can have more than one. */
-export const NavigationMenu = ({ children, ...props }: Base.Root.Props) => (
+export const NavigationMenu = ({ children, ...props }: NavigationMenuProps) => (
   <Base.Root {...props}>
     <Base.List className="navigation">{children}</Base.List>
     <Base.Portal>
@@ -15,8 +17,10 @@ export const NavigationMenu = ({ children, ...props }: Base.Root.Props) => (
   </Base.Root>
 );
 
+export type NavigationLinkProps = Base.Link.Props;
+
 /** A page. `active` is the one that is open. */
-export const NavigationLink = (props: Base.Link.Props) => <Base.Item><Base.Link {...props} className={classes("navigation-link", props.className)} /></Base.Item>;
+export const NavigationLink = (props: NavigationLinkProps) => <Base.Item><Base.Link {...props} className={classes("navigation-link", props.className)} /></Base.Item>;
 
 export type NavigationGroupProps = Base.Item.Props & { label: string; children: React.ReactNode };
 
@@ -28,8 +32,10 @@ export const NavigationGroup = ({ label, children, ...props }: NavigationGroupPr
   </Base.Item>
 );
 
+export type NavigationPageProps = Omit<Base.Link.Props, "title"> & { title: string; text: string };
+
 /** One of them, with a few words about it. */
-export const NavigationPage = ({ title, text, ...props }: Omit<Base.Link.Props, "title"> & { title: string; text: string }) => (
+export const NavigationPage = ({ title, text, ...props }: NavigationPageProps) => (
   <li>
     <Base.Link closeOnClick {...props} className={classes("navigation-page", props.className)}>
       <span className="navigation-page-title">{title}</span>
