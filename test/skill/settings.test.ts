@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { openBrowser } from "../../skills/figma-design-system/scripts/browser.mjs";
 import { generate, sourceOf, type Settings } from "../../skills/figma-design-system/scripts/generate.mjs";
 import fern from "./other-project/settings.mjs";
 
@@ -187,4 +188,18 @@ test("run through a link to the skill's folder, as an installer may leave it, it
   symlinkSync(fileURLToPath(new URL("../../skills/figma-design-system", import.meta.url)), join(folder, "skill"));
   const linked = promisify(execFile)(process.execPath, [join(folder, "skill", "scripts", "generate.mjs")], { cwd: folder });
   await expect(linked).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining("node generate.mjs settings.mjs") });
+});
+
+test("a project without Playwright is told how to put it in as it puts in all else", async () => {
+  const told = (from = folder) => openBrowser({ from, fonts: undefined }).then(() => expect.unreachable("It has one."), (e: Error) => e.message.split(". Run: ")[1]);
+  expect(await told()).toBe("npm install --save-dev @playwright/test && npx playwright install chromium");
+  put("yarn.lock");
+  expect(await told()).toBe("yarn add --dev @playwright/test && yarn playwright install chromium");
+  put("packages/web/package.json", "{}");
+  expect(await told(join(folder, "packages/web"))).toMatch(/^yarn add/);
+  // The nearest one is the project's.
+  put("packages/web/pnpm-lock.yaml");
+  expect(await told(join(folder, "packages/web"))).toBe("pnpm add --save-dev @playwright/test && pnpm exec playwright install chromium");
+  put("packages/app/bun.lock");
+  expect(await told(join(folder, "packages/app"))).toBe("bun add --dev @playwright/test && bunx playwright install chromium");
 });
