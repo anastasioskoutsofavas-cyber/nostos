@@ -6,7 +6,9 @@ const disabled = stories.filter((id) => id.endsWith("disabled"));
 
 test("each part that can be disabled has an example of it", () => {
   expect([...new Set(disabled.map((id) => id.split("--")[0]))].sort()).toEqual([
-    "atoms-button", "atoms-icon-button", "atoms-toggle", "molecules-toggle-group", "molecules-autocomplete", "atoms-checkbox", "molecules-combobox", "molecules-field", "atoms-input", "molecules-listbox", "molecules-number-field", "molecules-otp-field", "molecules-password-field", "atoms-radio", "molecules-select", "molecules-slider", "atoms-switch", "organisms-accordion", "organisms-collapsible",
+    "atoms-button", "atoms-checkbox", "atoms-icon-button", "atoms-input", "atoms-radio", "atoms-switch", "atoms-toggle",
+    "molecules-autocomplete", "molecules-combobox", "molecules-field", "molecules-listbox", "molecules-number-field", "molecules-otp-field", "molecules-password-field", "molecules-select", "molecules-slider", "molecules-toggle-group",
+    "organisms-accordion", "organisms-collapsible",
   ]);
 });
 
@@ -26,7 +28,14 @@ for (const id of disabled) {
   });
 }
 
-const opened = stories.filter((id) => id.startsWith("over-the-page") && !id.endsWith("closed"));
+/** What opens over the page, by its parts: each has an example that is open. */
+const OVER = ["alert-dialog", "dialog", "drawer", "popover", "preview-card", "toast", "tooltip"];
+const partOf = (id: string) => id.split("--")[0].replace(/^\w+-/, "");
+const opened = stories.filter((id) => OVER.includes(partOf(id)) && !id.endsWith("closed"));
+
+test("each part that opens over the page has an example of it open", () => {
+  expect([...new Set(opened.map(partOf))].sort()).toEqual(OVER);
+});
 
 for (const id of opened) {
   test(`${id} looks as a pointer opens it: the ring is for the keyboard`, async ({ page }) => {

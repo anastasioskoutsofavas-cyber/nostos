@@ -27,7 +27,7 @@ test("every element of Base UI is here, and every part on the first page", () =>
 test("it opens on the page that shows every part, and the groups come as the README names them", () => {
   expect(stories[0]).toBe("start--all-together");
   const named = [...read("README.md").matchAll(/^- \*\*(.+):\*\* /gm)].map(([, group]) => group.toLowerCase().replaceAll(" ", "-"));
-  expect(named.length).toBeGreaterThan(3);
+  expect(named).toEqual(["atoms", "molecules", "organisms"]);
   const groups = [...new Set(stories.map((id) => ["start", ...named].find((g) => id.startsWith(`${g}-`)) ?? id))];
   expect(groups).toEqual(["start", ...named]);
 });
