@@ -20,10 +20,11 @@ body {
   overflow-wrap: break-word;
 }
 
+/* What is pressed or typed in keeps its own letters and colour, whatever words are around it. */
 button,
 input {
-  font: inherit;
-  color: inherit;
+  font: var(--weight-body) var(--text-body) / var(--line-body) var(--font);
+  color: var(--ink);
 }
 
 a {
