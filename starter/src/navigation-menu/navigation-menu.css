@@ -55,7 +55,7 @@
   background: var(--paper-raised);
   box-shadow: 0 8px 24px var(--shade);
   overflow-y: auto;
-  transition: opacity 120ms;
+  transition: opacity var(--time-quick) var(--ease);
 
   &[data-starting-style],
   &[data-ending-style] {

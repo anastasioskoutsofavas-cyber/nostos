@@ -3,7 +3,7 @@
   inset: 0;
   background: var(--veil);
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity 150ms;
+  transition: opacity var(--time-steady) var(--ease);
 
   /* Safari on iOS 26 shows the page under its own bars too. There the veil lies on the page itself, all of it. */
   @supports (-webkit-touch-callout: none) {
@@ -35,7 +35,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   translate: -50% -50%;
-  transition: opacity 150ms, scale 150ms;
+  transition: opacity var(--time-steady) var(--ease), scale var(--time-steady) var(--ease);
 
   &[data-starting-style],
   &[data-ending-style] {

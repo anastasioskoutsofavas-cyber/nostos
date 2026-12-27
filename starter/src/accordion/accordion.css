@@ -52,7 +52,7 @@
 .accordion-panel {
   height: var(--accordion-panel-height);
   overflow: hidden;
-  transition: height 200ms;
+  transition: height var(--time-steady) var(--ease);
 
   &[data-starting-style],
   &[data-ending-style] {

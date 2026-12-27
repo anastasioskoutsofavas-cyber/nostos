@@ -16,7 +16,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   translate: var(--drawer-swipe-movement-x, 0) 0;
-  transition: translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: translate var(--time-slow) var(--ease);
 
   /* It follows the finger. */
   &[data-swiping] {

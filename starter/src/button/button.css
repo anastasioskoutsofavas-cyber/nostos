@@ -12,6 +12,10 @@
   font: var(--weight-strong) var(--text-body) / var(--line-body) var(--font);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--time-quick) var(--ease),
+    border-color var(--time-quick) var(--ease),
+    color var(--time-quick) var(--ease);
 
   & svg {
     flex: none;

@@ -21,7 +21,7 @@
   transform-origin: top;
   translate: var(--toast-swipe-movement-x) calc(var(--toast-swipe-movement-y) - var(--toast-index) * var(--space-2));
   scale: calc(1 - var(--toast-index) * 0.05);
-  transition: translate 300ms, scale 300ms, opacity 300ms;
+  transition: translate var(--time-slow) var(--ease), scale var(--time-slow) var(--ease), opacity var(--time-slow) var(--ease);
 
   &:not(:first-child, [data-expanded]) {
     height: var(--toast-frontmost-height);

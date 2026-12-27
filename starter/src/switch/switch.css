@@ -20,7 +20,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--paper-soft);
-  transition: background-color 150ms, border-color 150ms;
+  transition: background-color var(--time-quick) var(--ease), border-color var(--time-quick) var(--ease);
 
   &[data-checked] {
     border-color: var(--accent);
@@ -38,7 +38,7 @@
   height: 0.875rem;
   border-radius: 999px;
   background: var(--line-strong);
-  transition: translate 150ms, background-color 150ms;
+  transition: translate var(--time-quick) var(--ease), background-color var(--time-quick) var(--ease);
 
   &[data-checked] {
     translate: 0.75rem 0;

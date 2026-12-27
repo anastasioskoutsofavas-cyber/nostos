@@ -45,6 +45,12 @@
   --weight-body: 400;
   --weight-strong: 550;
 
+  /* Motion: how long, and along which curve */
+  --time-quick: 120ms;
+  --time-steady: 200ms;
+  --time-slow: 300ms;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
   color-scheme: light;
 }
 
