@@ -49,6 +49,38 @@ test("a class someone gives a part comes beside its own", async ({ page }) => {
   await expect(page.locator("form")).toHaveClass("form start-sheet");
 });
 
+test("a link that takes the button's class looks like one", async ({ page }) => {
+  await show(page, "actions-button--as-a-link");
+  const other = await page.getByRole("link", { name: "See the prices" }).evaluate((link) =>
+    ["primary", "secondary", "quiet"].flatMap((kind) => {
+      const button = document.createElement("button");
+      button.className = "button";
+      button.textContent = link.textContent;
+      link.after(button);
+      link.parentElement!.style.font = "300 10px / 12px serif";
+      link.dataset.kind = button.dataset.kind = kind;
+      const [a, b] = [link, button].map((el) => getComputedStyle(el));
+      const seen = ["width", "height", "padding", "border", "border-radius", "background-color", "color", "font", "letter-spacing", "text-decoration-line"];
+      return seen.filter((name) => a.getPropertyValue(name) !== b.getPropertyValue(name)).map((name) => `${kind}: ${name} is ${a.getPropertyValue(name)}, a button's ${b.getPropertyValue(name)}`);
+    }),
+  );
+  expect(other).toEqual([]);
+});
+
+test("what someone presses or types in keeps its own colour and letters among other words, as it does in Figma", async ({ page }) => {
+  await show(page, "start--all-together");
+  const taken = await page.locator("#storybook-root").evaluate((root) => {
+    const all = [...root.querySelectorAll<HTMLElement>("button, input")].filter((el) => el.checkVisibility());
+    const looks = () => all.map((el) => [el.className || el.tagName, getComputedStyle(el).color, getComputedStyle(el).font].join(", "));
+    const were = looks();
+    root.style.color = "rgb(1, 2, 3)";
+    root.style.font = "300 10px / 12px serif";
+    return { of: all.length, by: looks().filter((look, i) => look !== were[i]) };
+  });
+  expect(taken.of).toBeGreaterThan(30);
+  expect([...new Set(taken.by)]).toEqual([]);
+});
+
 test("every part gives out the type of its props, for whoever builds on it", () => {
   const inFolders = parts.filter((file) => file.includes("/"));
   const lacking = inFolders.flatMap((file) => [...read(file).matchAll(/^export const ([A-Z]\w*) = \((?!\))/gm)].filter(([, name]) => !new RegExp(`^export type ${name}Props\\b`, "m").test(read(file))).map(([, name]) => name));

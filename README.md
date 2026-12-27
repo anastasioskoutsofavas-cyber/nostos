@@ -4,7 +4,7 @@ From your code to Figma, and home again.
 
 It draws the design system in your code as a real Figma file: variables, text styles, and components with their variants, properties and slots. What you change there goes back to your code as the few lines it is.
 
-It works on a free Figma account. It is free itself, and nothing leaves your computer.
+It works on a free Figma account. It is free itself, and its tools upload nothing.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="pictures/round-trip.png">
@@ -15,7 +15,7 @@ It works on a free Figma account. It is free itself, and nothing leaves your com
 
 ## Start from nothing
 
-The starter is every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them, from a button to a navigation menu. One file holds every colour, size and letter, in light and dark. Two more looks come with it, each one file as well. In Figma they are real components, with every look, property and slot they have. It is yours to change: [its own README](starter/README.md) says how.
+The starter is every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them, from a button to a navigation menu. One file holds every colour, in light and dark, and the sizes and letters the parts share. Two more looks come with it, each one file as well. In Figma they are real components, with every look, property and slot they have. It is yours to change: [its own README](starter/README.md) says how.
 
 1. Download `nostos-starter.zip` from the [latest release](https://github.com/anastasioskoutsofavas-cyber/nostos/releases/latest) and unpack it.
 2. **Draw it.** In the Figma desktop app, open a new, empty design file. Choose Plugins, Development, Import plugin from manifest, and pick `figma/plugin/manifest.json`. Run the plugin, choose the folder `figma/kit`, read the list and press Draw.

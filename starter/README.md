@@ -4,7 +4,7 @@
 > This page is written for the download: [`nostos-starter.zip`](https://github.com/anastasioskoutsofavas-cyber/nostos/releases/latest) has the plugin and the skill at the places it names. Here in the repository they stand beside this folder, in [`plugin`](../plugin) and [`skills`](../skills/figma-design-system).
 
 <!-- in both -->
-Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, size and letter, in light and dark. Take it, rename it, make it yours, in Figma or in the code.
+Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, in light and dark, and the sizes and letters the parts share. Take it, rename it, make it yours, in Figma or in the code.
 
 - **Actions:** button, toggle, toggle group, toolbar
 - **Forms:** field, fieldset, form, input, password field, number field, OTP field, select, combobox, autocomplete, listbox, checkbox, checkbox group, radio, radio group, switch, slider
@@ -78,6 +78,7 @@ import { Button } from "./src/button/Button";
 - Give your app's root `isolation: isolate`. What opens then always stands over the page.
 - Put `data-theme="dark"` on the page's root for the dark theme.
 - A `className` you give a part comes beside its own.
+- For a link that looks like a button, give the link the button's class: `<a className="button" data-kind="primary" href="/prices">See the prices</a>`.
 - The words a part says by itself, such as Close, can be given to it in another language. The page In another language, under Start in the Storybook, shows them.
 - In Next.js, load the two files in your root layout. The parts that need `"use client"` have it.
 
@@ -85,7 +86,7 @@ import { Button } from "./src/button/Button";
 
 | Where | What it is |
 | --- | --- |
-| `src/tokens.css` | Every colour, size and letter |
+| `src/tokens.css` | Every colour, and the sizes and letters the parts share |
 | `src/base.css` | The font, and the page itself |
 | `looks` | Three looks, each one file to put in place of `src/tokens.css` |
 | `src/button` and the others | A part: its component and its CSS |
