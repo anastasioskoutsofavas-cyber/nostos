@@ -4,6 +4,8 @@
 
   & > .input {
     width: var(--control);
+    /* Narrower where a long code has little room, such as on a phone. */
+    min-width: 0;
     padding: 0;
     text-align: center;
   }

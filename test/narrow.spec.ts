@@ -67,6 +67,33 @@ for (const [name, make] of Object.entries(longer)) {
   });
 }
 
+// Such as the boxes of a code, which are empty at first: no words show that they run out.
+test("no part is wider than the room it has", async ({ page }) => {
+  const out: string[] = [];
+  let seen = 0;
+  for (const id of stories) {
+    await show(page, id);
+    const { all, wide } = await page.evaluate(() => {
+      const all = [...document.querySelectorAll<HTMLElement>(".sb-show-main *")].filter((el) => {
+        const { width, height } = el.getBoundingClientRect(), s = getComputedStyle(el);
+        // What only a screen reader hears, what stands at a place of its own, and what lies in a line of words.
+        return !el.closest("script, style, svg, .sb-wrapper") && el.checkVisibility() && width > 1 && height > 1 && !/fixed|absolute/.test(s.position) && !/inline$|contents/.test(s.display);
+      });
+      const wide = all.filter((el) => {
+        const round = el.parentElement!, s = getComputedStyle(round), box = round.getBoundingClientRect(), { left, right } = el.getBoundingClientRect();
+        if (/auto|scroll|hidden|clip/.test(s.overflowX) || s.display === "contents") return false;
+        const [start, end] = [box.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), box.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight)];
+        return left < start - 1 || right > end + 1;
+      });
+      return { all: all.length, wide: wide.map((el) => `.${el.className || el.localName} in .${el.parentElement!.className || el.parentElement!.localName}`) };
+    });
+    seen += all;
+    out.push(...new Set(wide.map((s) => `${id}: ${s}`)));
+  }
+  expect(out).toEqual([]);
+  expect(seen).toBeGreaterThan(stories.length * 3);
+});
+
 test("the lowest window", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 });
   const out: string[] = [];
