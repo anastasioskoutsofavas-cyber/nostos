@@ -8,7 +8,6 @@ export const pieces = {
   System: () => import("./System.tsx"),
   Stage: () => import("./Stage.tsx"),
   State: () => import("./State.tsx"),
-  Command: () => import("./Command.tsx"),
   Film: () => import("./Film.tsx"),
   Make: () => import("./Make.tsx"),
 } satisfies Record<string, () => Promise<Piece>>;

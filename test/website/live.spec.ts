@@ -368,18 +368,86 @@ test("with everything at its largest, each page still fits, from the smallest ph
   }
 });
 
-test("the film begins once it is seen, stops at the button, and waits where less motion is asked for", async ({ page, browserName }) => {
+const clip = (page: Page) => { const film = page.locator(".film video"), is = <T>(read: (v: HTMLVideoElement) => T) => film.evaluate(read as never) as Promise<T>; return { film, is, now: () => is((v) => v.currentTime), paused: () => is((v) => v.paused) }; };
+test("the film waits for a press, and is played, stopped, searched and made large by the bar under it", async ({ page, asked, browserName }) => {
   test.skip(browserName !== "chromium", "Whether the others have the film's format is up to the computer.");
   await page.goto(at(""));
-  await page.locator(".film").scrollIntoViewIfNeeded();
-  await press(page, "Pause the film");
-  await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await page.locator(".film").scrollIntoViewIfNeeded();
+  const { film, is, now, paused } = clip(page), line = page.getByRole("slider", { name: "Where the film is" });
+  await film.scrollIntoViewIfNeeded();
   await wakeAll(page);
   await page.waitForTimeout(500);
-  await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
+  expect(asked.filter((a) => a.endsWith(".mp4"))).toEqual([]);
+  await press(page, /^Watch the whole circle/);
+  await expect.poll(now).toBeGreaterThan(0.2);
+  // The browser's own controls would lie over the words in the picture.
+  await expect(film).not.toHaveAttribute("controls");
+  // The button that was pressed has gone: the keys go to the one that stops it.
+  await expect(page.getByRole("button", { name: "Pause the film" })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect.poll(paused).toBe(true);
+  await expect(page.getByRole("button", { name: "Play the film" })).toBeFocused();
+  const from = await now();
+  await line.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(now).toBeCloseTo(from + 5, 0);
+  await expect(line).toHaveAttribute("aria-valuetext", /^0:05 of 2:38$/);
+  const box = (await line.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(now).toBeCloseTo(79.4, 0);
+  await expect(line).toHaveAttribute("aria-valuetext", /^1:19 of 2:38, step 4, Change something in Figma$/);
+  expect(await paused()).toBe(true);
+  // The picture itself is the largest button.
+  await film.click();
+  await expect.poll(paused).toBe(false);
+  await press(page, "Fill the screen");
+  await expect(page.getByRole("button", { name: "Leave the full screen" })).toBeVisible();
+  expect(await page.evaluate(() => document.fullscreenElement?.contains(document.querySelector(".film input")))).toBe(true);
+  await press(page, "Leave the full screen");
+  await expect(page.getByRole("button", { name: "Fill the screen" })).toBeVisible();
+  // At its end it can be played again.
+  await is((v) => { v.currentTime = v.duration - 0.2; });
+  await expect(page.getByRole("button", { name: "Play the film again" })).toBeVisible();
+  await press(page, "Play the film again");
+  await expect.poll(now).toBeLessThan(5);
+});
+test("each step takes the film to its place", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Whether the others have the film's format is up to the computer.");
+  await page.goto(at(""));
+  await wakeAll(page);
+  const { film, is, now, paused } = clip(page), starts = await page.locator(".steps > li").evaluateAll((all) => all.map((li) => Number((li.querySelector("[data-at]") as HTMLElement).dataset.at)));
+  expect(starts).toHaveLength(7);
+  expect(starts).toEqual([...starts].sort((a, b) => a - b));
+  // The line has a gap where each step begins.
+  const gaps = await page.locator(".player-line").evaluate((line) => { const all = line.getBoundingClientRect(); return [...line.querySelectorAll("i")].map((i) => { const gap = i.getBoundingClientRect(); return (gap.x + gap.width / 2 - all.x - 7) / (all.width - 14); }); });
+  expect(gaps.map((share) => Math.round(share * 158.9))).toEqual(starts.map(Math.round));
+  await press(page, /^Watch 1:19 ?, step 4, Change something in Figma$/);
+  await expect.poll(now).toBeGreaterThan(starts[3]);
+  expect(await now()).toBeLessThan(starts[3] + 3);
+  expect(await is((v) => v.duration)).toBeGreaterThan(starts[6] + 10);
+  await expect(film).toBeInViewport({ ratio: 0.99 });
+  expect(await paused()).toBe(false);
+});
+test("a step pressed first of all begins the film at that step", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Whether the others have the film's format is up to the computer.");
+  await page.goto(at(""));
+  await press(page, /^Watch 2:12 ?, step 7, And the other way round$/);
+  const { film, now } = clip(page);
+  await expect.poll(now).toBeGreaterThan(131);
+  await expect(film).toBeInViewport({ ratio: 0.99 });
+});
+test("the whole film and its bar stand above the one with the tokens, whatever the window's size", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1440, 640], [1024, 768], [390, 844], [320, 640], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(at(""));
+    await wakeAll(page);
+    const player = page.locator(".player");
+    await player.evaluate((f) => f.scrollIntoView({ block: "nearest", behavior: "instant" }));
+    // On a small window the bar is a button in a corner.
+    const all = (await player.boundingBox())!, film = (await page.locator(".screen").boundingBox())!, end = (await page.locator(".controls").boundingBox())?.y ?? height;
+    expect(all.y, `${width} by ${height}`).toBeGreaterThanOrEqual(0);
+    expect(all.y + all.height, `${width} by ${height}`).toBeLessThanOrEqual(end);
+    expect(film.width / film.height, `${width} by ${height}`).toBeCloseTo(width < 640 ? 4 / 5 : 16 / 9, 1);
+  }
 });
 
 test("nothing is asked of anyone else, and the first script is small", async ({ page, asked }) => {
