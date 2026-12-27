@@ -1,5 +1,5 @@
-// The promise, kept from the download itself: unpacked by someone who has only that, drawn, one colour changed in Figma,
-// and brought back by the skill's script as the one line it is.
+// The promise, kept from the download itself: unpacked by someone who has only that, drawn, a colour and a time changed
+// in Figma, and brought back by the skill's script as the two lines they are.
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
@@ -48,7 +48,7 @@ test("in the repository, the starter's README leads to where the plugin and the 
   expect(named(said).filter((path) => path.startsWith("../") && !existsSync(here(`../starter/${path}`)))).toEqual([]);
 });
 
-test("one colour changed in Figma is one line in the starter's tokens", async () => {
+test("a colour and a time changed in Figma are two lines in the starter's tokens", async () => {
   test.setTimeout(600_000);
   execFileSync("node", [here("../scripts/release.mjs"), join(folder, "release")]);
   const zip = readdirSync(join(folder, "release")).find((f) => f.endsWith("-starter.zip"))!;
@@ -67,8 +67,11 @@ test("one colour changed in Figma is one line in the starter's tokens", async ()
   const file = standIn({ fonts: ["Inter Regular", "Inter/Semi Bold", "Inter Medium"] });
   Object.assign(globalThis, { figma: file.figma });
   await draw(kit);
-  const accent = (await figma.variables.getLocalVariablesAsync()).find((v) => keyOf(v) === "Colour light/accent") as Any;
-  accent.setValueForMode(Object.keys(accent.valuesByMode)[0], { r: 0xb4 / 255, g: 0x53 / 255, b: 0x09 / 255, a: 1 });
+  const theirs = { "Colour light/accent": { value: { r: 0xb4 / 255, g: 0x53 / 255, b: 0x09 / 255, a: 1 }, code: "#b45309" }, "Size and type/time-quick": { value: 180, code: ".18s" } } as Record<string, Any>;
+  for (const v of (await figma.variables.getLocalVariablesAsync()) as Any[]) {
+    const its = theirs[keyOf(v) ?? ""];
+    if (its) v.setValueForMode(Object.keys(v.valuesByMode)[0], its.value);
+  }
   file.again();
   writeFileSync(join(folder, "changes.txt"), textOf(await yoursOf(kit), kit));
 
@@ -76,11 +79,13 @@ test("one colour changed in Figma is one line in the starter's tokens", async ()
   writeFileSync(join(folder, "button.mjs"), `import settings from ${JSON.stringify(join(mine, "figma/settings.mjs"))};\nexport default { ...settings, parts: settings.parts.filter((p) => p.key === "button"), examples: [] };\n`);
   const script = (...args: string[]) => run("node", ".claude/skills/figma-design-system/scripts/from-figma.mjs", join(folder, "button.mjs"), join(folder, "changes.txt"), ...args);
   run("npm", "run", "build-storybook");
-  expect(script()).toMatch(/--accent goes from #1c1c1a to #b45309 in the light theme, in src\/tokens\.css:\d+/);
+  const said = script();
+  expect(said).toMatch(/--accent goes from #1c1c1a to #b45309 in the light theme, in src\/tokens\.css:\d+/);
+  expect(said).toMatch(/--time-quick goes from 120ms to 180ms, in src\/tokens\.css:\d+/);
   script("--write");
-  expect(git("diff", "-U0").split("\n").filter((l) => /^[-+] /.test(l))).toEqual(["-  --accent: #1c1c1a;", "+  --accent: #b45309;"]);
+  expect(git("diff", "-U0").split("\n").filter((l) => /^[-+] /.test(l))).toEqual(["-  --accent: #1c1c1a;", "+  --accent: #b45309;", "-  --time-quick: 120ms;", "+  --time-quick: 180ms;"]);
   run("npm", "run", "build-storybook");
-  expect(script("--measure")).toMatch(/^The change is in the code\./);
+  expect(script("--measure")).toMatch(/^Both changes are in the code\./);
   file.again();
-  expect((await plan({ ...kit, variables: kit.variables.map((v: Any) => (v.key === "Colour light/accent" ? { ...v, value: { r: 0xb4 / 255, g: 0x53 / 255, b: 0x09 / 255, a: 1 }, code: "#b45309" } : v)) })).filter((c) => c.what === "yours" || c.what === "by hand")).toEqual([]);
+  expect((await plan({ ...kit, variables: kit.variables.map((v: Any) => ({ ...v, ...theirs[v.key] })) })).filter((c) => c.what === "yours" || c.what === "by hand")).toEqual([]);
 });
