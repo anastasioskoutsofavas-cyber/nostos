@@ -206,15 +206,16 @@ export function inNotation(code, was, now) {
   return leaves ? as()?.replace(/(?<![\d.])0\./g, ".") : as();
 }
 
-/** Without what a build may write another way: comments, room, zeros before a point, one kind of quotes. @param {string} code */
+/** Without what a build may write another way: comments, room, zeros before a point, one kind of quotes, a time in seconds. @param {string} code */
 const bare = (code) =>
   code.replace(new RegExp(COMMENT, "g"), "").replace(/'/g, '"').replace(/\s+/g, " ").replace(/\s*([,/()])\s*/g, "$1").trim()
+    .replace(new RegExp(`(?<![\\w#.-])(${NUMBER})(m?s)\\b`, "gi"), (_, n, unit) => `${short(Number(n) * (unit.length > 1 ? 1 : 1000), 3)}ms`)
     .replace(new RegExp(`(?<![\\w#.-])${NUMBER}`, "g"), (n) => String(Number(n)));
-/** Whether two pieces of CSS say the same: a build may write a colour another way than the source. @param {string} a @param {string} b */
+/** Whether two pieces of CSS say the same: a build may write a colour another way than the source, and then in steps of 255. @param {string} a @param {string} b */
 function alike(a, b) {
   if (bare(a) === bare(b)) return true;
   const [one, other] = [colourIn(a), colourIn(b)];
-  return Boolean(one && other) && /** @type {const} */ (["r", "g", "b", "a"]).every((c) => Math.abs(/** @type {Rgba} */ (one)[c] - /** @type {Rgba} */ (other)[c]) < 1 / 1000);
+  return Boolean(one && other) && /** @type {const} */ (["r", "g", "b", "a"]).every((c) => Math.abs(/** @type {Rgba} */ (one)[c] - /** @type {Rgba} */ (other)[c]) < 0.51 / 255);
 }
 
 /**

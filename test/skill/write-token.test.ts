@@ -108,6 +108,23 @@ describe("which line a token's new value goes in", () => {
     expect(plan([["Size and type/gap", 10]])).toEqual({ writes: ["src/tokens.css:5 0.5rem > 0.625rem (Size and type/gap)"], left: [] });
   });
 
+  test("a time, or a colour with an opacity, that a build shortened", () => {
+    const css = ":root {\n  --quick: 120ms;\n  --slow: 0.3s;\n  --shade: rgb(28 28 26 / 0.14);\n  --veil: rgb(0 0 0 / 0.5);\n}\n";
+    const kit = { variables: [
+      token("Size and type/quick", 120, ".12s"), token("Size and type/slow", 300, "300ms"),
+      token("Colour light/shade", hex("#1c1c1a24"), "#1c1c1a24"), token("Colour light/veil", hex("#00000080"), "#00000080"),
+    ] } as Kit;
+    expect(plan([["Size and type/quick", 180], ["Size and type/slow", 450], ["Colour light/shade", hex("#1c1c1a33")], ["Colour light/veil", hex("#00000099")]], { "a.css": css }, kit)).toEqual({ writes: [
+      "a.css:2 120ms > 180ms (Size and type/quick)", "a.css:3 0.3s > 0.45s (Size and type/slow)",
+      "a.css:4 rgb(28 28 26 / 0.14) > rgb(28 28 26 / 0.2) (Colour light/shade)", "a.css:5 rgb(0 0 0 / 0.5) > rgb(0 0 0 / 0.6) (Colour light/veil)",
+    ], left: [] });
+    // Another time, or an opacity a step away, isn't the one the token has.
+    const other = { "a.css": css.replace("120ms", "121ms").replace("0.14", "0.145") };
+    expect(plan([["Size and type/quick", 180], ["Colour light/shade", hex("#1c1c1a33")]], other, kit).left).toEqual([
+      "Size and type/quick: a.css:2 has --quick, but as 121ms and not .12s.", "Colour light/shade: a.css:4 has --shade, but as rgb(28 28 26 / 0.145) and not #1c1c1a24.",
+    ]);
+  });
+
   test("a token of one theme, tied to another or given a colour of its own", () => {
     expect(plan([["Colour light/brand", { tie: "Colour light/mint" }]]).writes).toEqual(["src/tokens.css:4 var(--teal) > var(--mint) (Colour light/brand)"]);
     // In the notation of the colour it was tied to.
