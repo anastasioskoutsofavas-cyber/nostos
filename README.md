@@ -23,7 +23,7 @@ It works on a free Figma account. It is free itself, and its tools upload nothin
   <img src="pictures/round-trip.gif" width="1280" alt="In Figma, the colour accent goes from black to purple, and every button follows. The plugin says that one change in words. In the code, one line is another, and the page has the new colour.">
 </picture>
 
-*The starter, drawn in Figma. The six seconds the plugin takes to look through the file are cut out.*
+*The starter, drawn in Figma. The six seconds the plugin takes to look through the file are cut out. [The whole circle](https://tasos.outboxed.net/nostos/#how), from the download to the way back, is a film of 2:38.*
 
 ## Start from nothing
 

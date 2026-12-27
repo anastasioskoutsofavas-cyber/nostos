@@ -5,21 +5,6 @@ import { Frame, Index, out } from "./Frame.tsx";
 import { Live } from "./Live.tsx";
 import { film, shownOf } from "./pictures.ts";
 
-const START = `git init
-git add .
-git commit -m "My own copy"
-npm install
-npx playwright install chromium
-npm run storybook`;
-/** From the download to a change that has come home. Beside each step is what you choose, type or read there. */
-const steps = ({ was, now, plugin, skill }: Site["change"]): [what: string, about: ReactNode, there: ReactNode][] => [
-  ["Download the starter", "Unpack it. The parts, the plugin and a kit that’s ready to draw are all in there.", <a href={STARTER}>nostos-starter.zip</a>],
-  ["Draw it in Figma", "In a new, empty file choose Plugins, Development, Import plugin from manifest. Run the plugin, choose the folder of the kit, and press Draw.", <pre>{"figma/plugin/manifest.json\nfigma/kit"}</pre>],
-  ["Run it", "The Storybook’s first page shows every part. Keep it in git from the start: each kit you make names the commit it came from.", <Live piece="Command" lines={START} />],
-  ["Change something in Figma", "A colour, a size, a corner, a whole look. In the plugin press Your changes, then Copy.", <pre>{plugin}</pre>],
-  ["Paste it to your agent", "Open the folder with Claude Code, or another agent that reads skills. It says which lines of code the change is, and asks.", <pre>{skill}</pre>],
-  ["Say yes", "Only then it writes them, and shows each part before and after.", <pre><del>- --accent: {was};</del>{"\n"}<ins>+ --accent: {now};</ins></pre>],
-];
 const inside = ({ parts, components, variants, variables, looks }: Site["numbers"]): [what: ReactNode, about: string, where: string][] => [
   [`${parts} parts`, "Plain React on Base UI. Files in your project, not a package of ours.", "src/"],
   [`${components} Figma components`, `With ${variants} variants, measured from the parts and ready to draw.`, "figma/kit/"],
@@ -28,7 +13,8 @@ const inside = ({ parts, components, variants, variables, looks }: Site["numbers
   ["1 plugin", "Draws the kit, checks the file against it, and lists what someone changed.", "figma/plugin/"],
   ["1 skill", "Teaches the agent you already use to make the kit, and to take changes home.", ".claude/skills/"],
 ];
-const Room = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => <section className="room grid" aria-labelledby={id}><h2 id={id}>{title}</h2><div>{children}</div></section>;
+/** What a room says stands at its right. What is `wide` comes under it, over all of the grid. */
+const Room = ({ id, title, wide, children }: { id: string; title: string; wide?: ReactNode; children: ReactNode }) => <section className="room grid" aria-labelledby={id}><h2 id={id}>{title}</h2><div>{children}</div>{wide}</section>;
 
 export const Home = ({ site }: { site: Site }) => (
   <Frame at="">
@@ -44,14 +30,11 @@ export const Home = ({ site }: { site: Site }) => (
         families={site.families.map((f) => ({ ...f, tokens: f.tokens.map(({ css, figma }) => ({ css, figma })) }))}
         levels={site.levels.map((l) => ({ name: l.name, parts: l.parts.map((p) => ({ ...shownOf(p), about: p.about })) }))}
       />
-      <Room id="how" title="How to use it">
+      <Room id="how" title="How to use it" wide={<Live piece="Film" {...film} change={site.change} />}>
         <p>You need the Figma desktop app, where a free account is enough, and Node 22.12 or later.</p>
-        <ol className="steps">{steps(site.change).map(([what, about, there]) => <li key={what}><h3>{what}</h3><p>{about}</p><div>{there}</div></li>)}</ol>
-        <Live piece="Film" {...film} />
-        <div className="also">
-          <section><h3>From code to Figma</h3><p>Change a token or a part, and ask your agent to make the kit again. Press Draw in the same file. What you changed in Figma stays as you made it.</p></section>
-          <section><h3>With your own design system</h3><p>It needs React components in a Storybook, with their colours and sizes as CSS variables, in git. Put the skill in your project and ask your agent: “Draw my design system in Figma.” <a href={`${GITHUB}#bring-your-own`} {...out}>Bring your own</a></p></section>
-        </div>
+      </Room>
+      <Room id="own" title="With your own design system">
+        <p>It needs React components in a Storybook, with their colours and sizes as CSS variables, in git. Put the skill in your project and ask your agent: “Draw my design system in Figma.” <a href={`${GITHUB}#bring-your-own`} {...out}>Bring your own</a></p>
       </Room>
       <Room id="inside" title="What’s inside"><dl className="ruled">{inside(site.numbers).map(([what, about, where]) => <div key={where}><dt>{what}</dt><dd>{about}</dd><dd><code>{where}</code></dd></div>)}</dl></Room>
       <Room id="not-yet" title="What it can’t do yet">

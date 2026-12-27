@@ -22,7 +22,7 @@ You can do this before you install anything.
 
 1. In the Figma desktop app, open a new, empty design file. A free account will do.
 2. Choose Plugins, Development, Import plugin from manifest, and pick `figma/plugin/manifest.json`. You do this once.
-3. Run the plugin, choose the folder `figma/kit`, read the list, and press Draw.
+3. Run the plugin, choose the folder `figma/kit`, read the list, and press Draw. Keep Figma in sight until it is done: it pauses a plugin while its window is covered.
 
 This one is to try it out. Before a drawing you want to keep, give the project its own name: `project` in `figma/settings.mjs`. Then make the kit again, as under [From the code to Figma](#from-the-code-to-figma). Figma knows a file by that name, so another name later means another file.
 
@@ -51,7 +51,7 @@ It says each change in the code's own names, and where it would go, and asks. No
 
 1. Change `src/tokens.css`, or a part, and commit it.
 2. `npm run build-storybook`, then `npm run kit`. It takes a minute or two. Commit `figma/kit` too: whoever draws it then needs nothing but this folder.
-3. In the same Figma file, run the plugin, choose `figma/kit` again, and press Draw. What you changed in Figma stays as you made it.
+3. In the same Figma file, run the plugin, choose `figma/kit` again, and press Draw. It takes about a minute. What you changed in Figma stays as you made it.
 
 The three times are variables in Figma too, to read and to change there. The curve they follow, `--ease`, is four numbers, and a variable holds one: it stays in the code.
 
