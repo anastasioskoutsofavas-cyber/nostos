@@ -21,6 +21,11 @@ function probe(el, { kind, names }, read) {
   /** A number as CSS takes it, `.5` and `1E1` too, and what may stand behind it: any unit, in capitals or not. */
   const number = (/** @type {string} */ behind) => new RegExp(String.raw`^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?${behind}$`, "i");
   const [ALONE, SHARE, UNIT] = [number(""), number("%"), number("[a-z]+")];
+  /** A few pixels more, in the unit it has. Three rem would be more than most boxes have room for, and what gives way then wouldn't follow its token. */
+  const more = (/** @type {string} */ v, /** @type {number} */ px) => {
+    const unit = /[a-z]+$/i.exec(v)?.[0] ?? "";
+    return `${parseFloat(v) + (/^rem$/i.test(unit) ? px / 16 : px)}${unit}`;
+  };
   /**
    * Another value of the same kind. A sum, or a value in a unit of its own, gets a little more added. `nth`: among those
    * changed at once, each by an amount of its own: two that are taken from each other would hide each other.
@@ -31,7 +36,7 @@ function probe(el, { kind, names }, read) {
       : SHARE.test(v)
         ? `${parseFloat(v) / 2 + 1 + nth / 8}%`
         : UNIT.test(v)
-          ? `${parseFloat(v) + 3 + nth / 2}${/[a-z]+$/i.exec(v)?.[0]}`
+          ? more(v, 3 + nth / 2)
           : ALONE.test(v)
             ? String(Number(v) + 100 + nth)
             : /^cubic-bezier\(/.test(v)

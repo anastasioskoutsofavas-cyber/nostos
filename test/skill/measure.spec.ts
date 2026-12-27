@@ -384,6 +384,19 @@ test("a value is tied to the token the part names, also when that one is made fr
   expect(m.fields.paddingLeft).toEqual({ value: 20, plain: expect.stringMatching(/^worked out from/) });
 });
 
+test("a box that gives way where there is little room keeps the token of its width, in whatever unit that is", async () => {
+  // Six boxes and their gaps take 256 pixels. There is room for a few more, but not for three rem more in each.
+  for (const [control, space] of [["36px", "8px"], ["2.25rem", "0.5rem"]]) {
+    const url = page(
+      `:root{--control:${control};--space:${space}} .row{display:flex;gap:var(--space);width:280px} .it{box-sizing:border-box;width:var(--control);min-width:0;height:var(--control);font:inherit}`,
+      `<div class="row">${'<input class="it">'.repeat(6)}</div>`,
+    );
+    const own = (await readTokens(browser, [{ url, root: ".it" }], dark)).variables;
+    const m = await tiesOf(await browser.show(url, { root: ".it", dark }), ".it", "frame", own, "Light");
+    expect(m.fields.width, control).toEqual({ value: 36, tie: "Size and type/control" });
+  }
+});
+
 test("a sum that comes to a token's own value today isn't the token's", async () => {
   // With --gap at 20px it would be 4.
   const m = await ties(".it{padding:calc(24px - var(--gap));gap:calc(var(--gap) / 2 + 6px)}");
