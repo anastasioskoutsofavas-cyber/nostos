@@ -44,7 +44,7 @@ To have the code's values again, press Put the code's values back. It lists what
 - Name every kind of change. A box you set to wrap, a layer you turned, a dashed line, the ends of a line, a blend mode or the space between paragraphs stays as you made it, but isn't in Your changes
 - Tell you what you changed on a layer inside a copy, such as the colour of its words. It stays as you made it, but the list leaves it out, and Put the code's values back doesn't change it. If the code puts another kind of layer in the copy's place, it all goes, and the plan doesn't say so. What you change on the copy itself is in the list
 
-## Nothing leaves your computer
+## It sends nothing
 
 The plugin asks Figma for no network access, so it can't send anything. What it draws is in your Figma file, which Figma keeps as it keeps any other.
 

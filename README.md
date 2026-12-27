@@ -4,7 +4,7 @@ From your code to Figma, and home again.
 
 It draws the design system in your code as a real Figma file: variables, text styles, and components with their variants, properties and slots. What you change there goes back to your code as the few lines it is.
 
-It works on a free Figma account. It is free itself, and nothing leaves your computer.
+It works on a free Figma account. It is free itself, and its tools upload nothing.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="pictures/round-trip.png">
