@@ -6,7 +6,7 @@ import { fileOfFont, FONTS } from "./fonts.ts";
 
 const files = { paper, ink, soft };
 type Theme = "light" | "dark";
-const TINTS = ["paper", "ink", "ink-soft", "line", "line-strong", "danger", "focus", "shade", "veil"] as const;
+const TINTS = ["accent", "paper", "ink", "ink-soft", "line", "line-strong", "danger", "focus", "shade", "veil"] as const;
 /** Colours changed by hand, in one theme. */
 export type Tint = Partial<Record<(typeof TINTS)[number], string>>;
 
@@ -85,8 +85,15 @@ export const partOf = (colour: string) => Math.round(parseFloat(colour.split("/"
 export const withPart = (colour: string, part: number) => `${colour.split("/")[0]}/ ${part / 100})`;
 
 type Said = Record<string, string | undefined>;
-/** A visitor's own accent: as it is in light, lighter in dark until it can be read there, and the words on it white or black, whichever is clearer. */
+/** An accent, what it is under the pointer, and the words on it: white or black, whichever is clearer. */
+function wearing(accent: string): Said {
+  const on = contrast(accent, "#ffffff") >= 4.5 ? "#ffffff" : "#000000";
+  return { accent, "accent-soft": blend(accent, on === "#ffffff" ? "#000000" : "#ffffff", 0.18), "on-accent": on };
+}
+/** A visitor's own accent is as it is in light, and lighter in dark until it can be read there, unless they gave one for the dark. */
 function tones(l: Look, theme: Theme): Said {
+  const given = (theme === "dark" ? l.night : l.light).accent;
+  if (given) return wearing(given);
   if (!isHex(l.colour)) {
     const c = colours[l.colour][theme];
     return c ? { accent: c[0], "accent-soft": c[1] } : {};
@@ -94,8 +101,7 @@ function tones(l: Look, theme: Theme): Said {
   const ground = l.night.paper ?? said[l.base].dark.get("paper")!;
   let accent = l.colour;
   if (theme === "dark") for (let i = 0; i < 40 && contrast(accent, ground) < 4.5; i++) accent = blend(accent, "#ffffff", 0.1);
-  const on = contrast(accent, "#ffffff") >= 4.5 ? "#ffffff" : "#000000";
-  return { accent, "accent-soft": blend(accent, on === "#ffffff" ? "#000000" : "#ffffff", 0.18), "on-accent": on };
+  return wearing(accent);
 }
 /** What was changed by hand, and what goes with it: the grounds that lie on the page's, and the track that is an edge too. */
 function tints(l: Look, theme: Theme): Said {
@@ -117,7 +123,10 @@ export const titleOf = (l: Look) => l.title ?? Math.round((pixels(l, "text-title
 export const linesOf = (l: Look) => l.lines ?? Math.round((pixels(l, "line-body") / pixels(l, "text-body")) * 20) / 20;
 export const weightOf = (l: Look, of: "body" | "strong") => l[of] ?? own(l, `weight-${of}`);
 /** Never lower than what a finger needs. */
-export const controlOf = (l: Look) => Math.max(24, (l.control ?? CONTROL) * l.unit);
+const LEAST = 24;
+export const controlOf = (l: Look) => Math.max(LEAST, (l.control ?? CONTROL) * l.unit);
+/** What the height of controls can be on this grid: from, to, and by how much. */
+export const heights = ({ unit }: Look) => [Math.max(RANGES.control[0], Math.ceil(LEAST / unit)) * unit, RANGES.control[1] * unit, unit] as const;
 export const markOf = (l: Look) => l.mark ?? pixels(l, "mark");
 export const cornersOf = (l: Look) => l.corners ?? pixels(l, "radius-2");
 export const fadedOf = (l: Look) => Math.round((l.faded ?? own(l, "opacity-disabled")) * 100);
@@ -131,7 +140,7 @@ function sizes(l: Look): Said {
   if (titleOf(l) !== pixels(l, "text-title")) to["text-title"] = rem(titleOf(l));
   if (to["text-title"] || open !== 1) to["line-title"] = rem(Math.round((titleOf(l) * pixels(l, "line-title") * open) / pixels(l, "text-title")));
   if (l.unit !== 4) for (const [n, many] of Object.entries(UNITS)) to[n] = rem(many * l.unit);
-  if (l.unit !== 4 || l.control !== null) Object.assign(to, { control: rem(controlOf(l)), "control-small": rem(Math.max(24, controlOf(l) - 2 * l.unit)) });
+  if (l.unit !== 4 || l.control !== null) Object.assign(to, { control: rem(controlOf(l)), "control-small": rem(Math.max(LEAST, controlOf(l) - 2 * l.unit)) });
   if (l.corners !== null) Object.assign(to, { "radius-1": rem(l.corners / 2), "radius-2": rem(l.corners), "radius-3": rem(l.corners * 1.5) });
   if (l.mark !== null) to.mark = rem(l.mark);
   if (l.faded !== null) to["opacity-disabled"] = String(l.faded);
@@ -163,8 +172,13 @@ export function fileText(l: Look) {
   const put = (css: string, all: Change[]) => all.reduce((s, x) => s.replace(`--${x.name}: ${x.was};`, () => `--${x.name}: ${x.now};`), css);
   return `${put(light, c.light)}${DARK}${put(dark, c.dark)}`;
 }
-/** The colours of the file itself: the bar wears them, so that it can always be read. */
-const OWN = /^(paper|ink|line|track|accent|on-accent|danger|focus|shade)(?!-(small|body|title)$)/;
+/** The lines of that file for some of its tokens, and those of dark that say something else. */
+export function linesFor(l: Look, names: string[]) {
+  const [light, dark] = fileText(l).split(DARK).map((css) => { const has = read(css); return names.flatMap((n) => (has.has(n) ? [`  --${n}: ${has.get(n)};`] : [])).join("\n"); });
+  return `:root {\n${light}\n}${dark && `\n\n${DARK} {\n${dark}\n}`}`;
+}
+/** The colours of the file itself, and its letters: the bar wears them, so that it can always be read, and everything in it has its place. */
+const OWN = /^(font|paper|ink|line|track|accent|on-accent|danger|focus|shade)(?!-(small|body|title)$)/;
 /** What the page puts on for a look: nothing for the first. */
 export function worn(l: Look, fonts = "") {
   if (l.base === "paper" && !changed(l)) return "";

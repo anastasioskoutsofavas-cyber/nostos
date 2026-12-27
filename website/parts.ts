@@ -14,21 +14,27 @@ export type Tie = { layer: string; what: string; css: string };
 export type Picture = { width: number; height: number; of: string; is: string };
 export type Drawn = { key: string; name: string; looks: Record<string, string[]>; props: { name: string; kind: string; default?: string }[]; ties: Tie[]; picture: Picture };
 export type Part = {
-  slug: string; group: string; name: string; about: string; preview: boolean;
+  slug: string; level: string; name: string; about: string; preview: boolean;
+  /** The parts it is made of or has a place for in Figma, and those it is in itself. */
+  holds: string[]; usedIn: string[];
   props: { own: Prop[]; picked: string[] }; states: State[]; files: string[]; tokens: string[]; drawn: Drawn[];
 };
-export type Token = { css: string; value: string; figma?: string; uses: string[] };
+/** `figma`: its variable, and what that is in the kit. A colour is two of them, in light and in dark. */
+export type Token = { css: string; value: string; figma?: { name: string; values: string[] }; uses: string[] };
+/** Tokens that are changed together, in one panel of the bar. */
+export type Family = { slug: string; name: string; about: string; tokens: Token[] };
 export type Site = {
-  parts: Part[]; groups: { name: string; parts: Part[] }[]; tokens: Token[];
+  parts: Part[]; levels: { name: string; parts: Part[] }[]; tokens: Token[]; families: Family[];
   /** One colour changed in Figma, as the plugin says it and as the skill does. */
   change: { was: string; now: string; plugin: string; skill: string };
   numbers: { parts: number; components: number; variants: number; variables: number; looks: number };
 };
 
 type Field = { tie?: string; value?: unknown };
-type Layer = { kind: string; name: string; fills?: Field[]; strokes?: Field[]; fields?: Record<string, Field>; style?: string; layers?: Layer[] };
-type Component = { key: string; name: string; about: string; story: string; props: Drawn["props"]; variants: { look: Record<string, string>; tree: Layer }[] };
-type Kit = { variables: { key: string; name: string; css: string }[]; textStyles: { key: string; fields: Record<string, Field> }[]; components: Component[] };
+type Layer = { kind: string; name: string; of?: string; prop?: string; fills?: Field[]; strokes?: Field[]; fields?: Record<string, Field>; style?: string; layers?: Layer[] };
+type Component = { key: string; name: string; about: string; story: string; props: (Drawn["props"][number] & { offers?: string[] })[]; variants: { look: Record<string, string>; tree: Layer }[] };
+type Variable = { key: string; name: string; css: string; value: string | number | { r: number; g: number; b: number; a: number } };
+type Kit = { variables: Variable[]; textStyles: { key: string; fields: Record<string, Field> }[]; components: Component[] };
 
 const pascal = (slug: string) => slug.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase());
 const slugOf = (name: string) => name.toLowerCase().replaceAll(" ", "-");
@@ -128,6 +134,20 @@ const FIELDS: Record<string, string> = {
   itemSpacing: "Gap", counterAxisSpacing: "Gap", cornerRadius: "Corners", opacity: "Opacity",
 };
 
+const FAMILIES: [name: string, of: RegExp, about: string][] = [
+  ["Colours", /^--(paper|ink|line$|line-strong|track|accent|on-accent|danger|focus)/, "Named by what they are for, each with a value for light and one for dark."],
+  ["Type", /^--(font|text|line|weight)/, "One font in three sizes, each with its line height, and two weights."],
+  ["Space", /^--(space|control|mark)/, "The gaps, the height of what you press, and the size of a checkbox or a radio."],
+  ["Shape", /^--(radius|shade|veil|opacity)/, "What lies behind a dialog, the shadow, the corners, and how faint a part is that’s switched off."],
+  ["Motion", /^--(time|ease)/, "How long things move, and the curve they move on."],
+];
+/** As Figma shows it: a colour that lets something through says how much of it there is. */
+const shownAs = ({ value: v }: Variable) => {
+  if (typeof v !== "object") return String(v);
+  const hex = `#${[v.r, v.g, v.b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("")}`;
+  return v.a < 1 ? `${hex} ${Math.round(v.a * 100)}%` : hex;
+};
+
 export function read(): Site {
   const kit: Kit = JSON.parse(text("figma/kit/kit.json"));
   const pictures: Record<string, { width: number; height: number; of: string }> = JSON.parse(readFileSync(new URL("pictures/figma.json", import.meta.url), "utf8"));
@@ -159,9 +179,9 @@ export function read(): Site {
     return found;
   };
 
-  const groups = [...text("README.md").matchAll(/^- \*\*([^*]+):\*\* (.+)$/gm)].map(([, name, all]) => ({ name, names: all.split(", ") }));
+  const levels = [...text("README.md").matchAll(/^- \*\*([^*]+):\*\* (.+)$/gm)].map(([, name, all]) => ({ name, names: all.split(", ") }));
   const previews = /^(.+) are still previews in Base UI/m.exec(text("README.md"))?.[1].toLowerCase().split(" and ") ?? [];
-  const slugs = groups.flatMap((g) => g.names.map(slugOf));
+  const slugs = levels.flatMap((l) => l.names.map(slugOf));
   const folderOf = new Map(slugs.map((slug) => [titleOf(text(`stories/${(STORIES[slug] ?? [slug])[0]}.stories.tsx`)).toLowerCase().replace(/[^a-z0-9]+/g, "-"), slug]));
   /** A component has the name of its part. Its pieces come from that part's examples. */
   const partOf = (c: Component) => {
@@ -170,14 +190,22 @@ export function read(): Site {
     return slug;
   };
 
+  /** What stands in a component: its own copies of others, and what a place in it is for. What fills a place for anything is only an example. */
+  const heldBy = (c: Component) => {
+    const found = new Set(c.props.flatMap((p) => p.offers ?? [])), free = new Set(c.props.filter((p) => p.kind === "SLOT" && !p.offers?.length).map((p) => p.name));
+    const walk = (l: Layer) => { if (l.kind === "copy") found.add(l.of!); if (!(l.prop && free.has(l.prop))) l.layers?.forEach(walk); };
+    for (const v of c.variants) walk(v.tree);
+    return [...found].map((key) => WITH[key] ?? key);
+  };
+
   const lines = [...text("src/tokens.css").split('[data-theme="dark"]')[0].matchAll(/(--[\w-]+): ([^;]+);/g)].map(([, css, value]) => ({ css, value }));
-  const parts = groups.flatMap(({ name: group, names }) => names.map((said): Part => {
+  const parts = levels.flatMap(({ name: level, names }) => names.map((said): Part => {
     const slug = slugOf(said), files = filesOf(slug), main = DRAWN[slug]?.[0] ?? slug;
     const mine = kit.components.filter((c) => (DRAWN[slug] ? DRAWN[slug].includes(c.key) : partOf(c) === slug)).sort((a, b) => Number(b.key === main) - Number(a.key === main));
-    const used = new Set(mine.flatMap((c) => [...usedBy(c)]));
+    const used = new Set(mine.flatMap((c) => [...usedBy(c)])), held = new Set(mine.flatMap(heldBy));
     for (const file of files) if (file.endsWith(".css")) for (const [, css] of text(`src/${file}`).matchAll(/var\((--[\w-]+)\)/g)) used.add(css);
     return {
-      slug, group, name: said[0].toUpperCase() + said.slice(1), about: ABOUT[slug] ?? mine[0].about, preview: previews.includes(said.toLowerCase()),
+      slug, level, holds: slugs.filter((s) => s !== slug && held.has(s)), usedIn: [], name: said[0].toUpperCase() + said.slice(1), about: ABOUT[slug] ?? mine[0].about, preview: previews.includes(said.toLowerCase()),
       props: propsOf(slug), states: statesOf(slug), files, tokens: lines.map((t) => t.css).filter((css) => used.has(css)),
       drawn: mine.map((c) => {
         const looks: Record<string, string[]> = {};
@@ -188,10 +216,14 @@ export function read(): Site {
       }),
     };
   }));
-  const inFigma = new Map(kit.variables.map((v) => [v.css, v.name]));
+  for (const p of parts) p.usedIn = parts.filter((q) => q.holds.includes(p.slug)).map((q) => q.slug);
+  const tokens = lines.map(({ css, value }): Token => {
+    const those = kit.variables.filter((v) => v.css === css);
+    return { css, value, ...(those.length ? { figma: { name: those[0].name, values: those.map(shownAs) } } : {}), uses: parts.filter((p) => p.tokens.includes(css)).map((p) => p.slug) };
+  });
   return {
-    parts, groups: groups.map(({ name }) => ({ name, parts: parts.filter((p) => p.group === name) })),
-    tokens: lines.map(({ css, value }) => ({ css, value, ...(inFigma.has(css) ? { figma: inFigma.get(css) } : {}), uses: parts.filter((p) => p.tokens.includes(css)).map((p) => p.slug) })),
+    parts, levels: levels.map(({ name }) => ({ name, parts: parts.filter((p) => p.level === name) })), tokens,
+    families: FAMILIES.map(([name, , about]) => ({ slug: name.toLowerCase(), name, about, tokens: tokens.filter((t) => FAMILIES.find(([, of]) => of.test(t.css))?.[0] === name) })),
     change: changeOf(readFileSync(new URL("src/tokens.css", starter), "utf8").split("\n")),
     numbers: {
       parts: parts.length, components: kit.components.length, variants: kit.components.reduce((n, c) => n + c.variants.length, 0),

@@ -1,7 +1,7 @@
 // The look a visitor makes on the website: what it changes in the starter's tokens, and what it doesn't believe.
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { changes, contrast, fileText, first, shuffled, sound, themes, valueOf, worn, type Look } from "../../website/live/look.ts";
+import { changes, contrast, controlOf, fileText, first, heights, shuffled, sound, themes, valueOf, worn, type Look } from "../../website/live/look.ts";
 
 const paper = readFileSync(new URL("../../starter/src/tokens.css", import.meta.url), "utf8");
 const names = (look: Partial<Look>) => { const c = changes({ ...first, ...look }); return [c.light.map((x) => x.name).sort(), c.dark.map((x) => x.name).sort()]; };
@@ -43,6 +43,13 @@ test("a colour of the visitor's own can be read in the dark, and so can the word
       expect(contrast(accent, valueOf(look, "on-accent"))).toBeGreaterThanOrEqual(4.5);
       if (dark) expect(contrast(accent, valueOf(look, "paper"))).toBeGreaterThanOrEqual(4.5);
     }
+  }
+});
+
+test("the height of what is pressed can be set to each step of its slider", () => {
+  for (const unit of [3, 4, 5, 6]) {
+    const [from, to, step] = heights({ ...first, unit });
+    for (let v = from; v <= to; v += step) expect(controlOf({ ...first, unit, control: v / unit }), `a grid of ${unit}`).toBe(v);
   }
 });
 

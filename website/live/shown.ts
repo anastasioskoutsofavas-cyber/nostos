@@ -8,16 +8,17 @@ const stories = import.meta.glob<Module>(["../../starter/stories/*.stories.tsx",
 
 export type Example = { It: ComponentType; code: string };
 /**
- * Loads each once. What is there already is marked as React marks it, so `use` gives it at once, and a page the server drew
+ * Loads each once, and one that was lost again when it is next asked for. What is there already is marked as React marks it, so `use` gives it at once, and a page the server drew
  * is taken over as it is. `use` is called every time: a part drawn again without it, once its example has come, confuses React.
  */
 const once = <T,>(load: (name: string) => Promise<T>) => {
-  const asked = new Map<string, Promise<T>>();
-  const ask = (name: string) => {
-    if (!asked.has(name)) { const it = load(name); asked.set(name, it); void it.then((value) => Object.assign(it, { status: "fulfilled", value })); }
+  const asked = new Map<string, Promise<T>>(), lost = new Set<string>();
+  const get = (name: string) => {
+    if (!asked.has(name)) { const it = load(name); asked.set(name, it); it.then((value) => Object.assign(it, { status: "fulfilled", value }), () => lost.add(name)); }
     return asked.get(name)!;
   };
-  return { ask, use: (name: string) => use(ask(name)) };
+  const ask = (name: string) => { if (lost.delete(name)) asked.delete(name); return get(name); };
+  return { ask, use: (name: string) => use(get(name)) };
 };
 
 export const example = once<Example>(async (slug) => {

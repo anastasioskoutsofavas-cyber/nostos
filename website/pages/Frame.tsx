@@ -19,11 +19,11 @@ const Bar = ({ at }: { at: string }) => (
     <Live piece="Theme" />
   </header>
 );
-/** All forty as links. On a part's page they stand beside it, on a small window under it. */
-export const Index = ({ groups, at }: { groups: Site["groups"]; at?: string }) => (
-  <nav className="index" id="parts" aria-label="All the parts">
-    {groups.map((g) => (
-      <section key={g.name}><h2>{g.name}</h2><ul>{g.parts.map((p) => <li key={p.slug}><a href={`${BASE}${p.slug}/`} aria-current={p.slug === at ? "page" : undefined}>{p.name}</a></li>)}</ul></section>
+/** The tokens and all forty parts as links, from the smallest to the largest. On a part's page they stand beside it, on a small window under it. */
+export const Index = ({ site, at }: { site: Site; at?: string }) => (
+  <nav className="index" id="parts" aria-label="The tokens and all the parts">
+    {[{ name: "Tokens", all: site.families.map((f) => ({ ...f, to: `tokens/#${f.slug}` })) }, ...site.levels.map((l) => ({ name: l.name, all: l.parts.map((p) => ({ ...p, to: `${p.slug}/` })) }))].map((l) => (
+      <section key={l.name}><h2>{l.name}</h2><ul>{l.all.map((p) => <li key={p.slug}><a href={BASE + p.to} aria-current={p.slug === at ? "page" : undefined}>{p.name}</a></li>)}</ul></section>
     ))}
   </nav>
 );

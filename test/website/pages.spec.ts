@@ -47,10 +47,14 @@ test.describe("without scripts", () => {
     await page.goto(at(""));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".make, .names, .slide-top").filter({ visible: true })).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "All the parts" }).getByRole("link")).toHaveCount(site.numbers.parts);
+    await expect(page.getByRole("navigation", { name: "The tokens and all the parts" }).getByRole("link")).toHaveCount(site.families.length + site.numbers.parts);
     await page.getByRole("link", { name: "Select", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Select" })).toBeVisible();
     await expect(page.locator(".stage").getByRole("combobox")).toBeVisible();
+    // What needs a script isn't offered. What it would show is there.
+    await expect(page.locator(".stage [role=tab]").filter({ visible: true })).toHaveCount(0);
+    await expect(page.locator("main pre")).toContainText('from "./select/Select"');
+    await expect(page.getByRole("img", { name: /^Select in Figma/ })).toBeVisible();
   });
 });
 

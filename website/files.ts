@@ -12,7 +12,9 @@ const TYPES: Record<string, string> = {
 /** The file at an address, how large it is and what it is; nothing when there is none. */
 export function fileAt(pathname: string) {
   if (!pathname.startsWith(BASE)) return undefined;
-  const at = join(dist, normalize(decodeURIComponent(pathname.slice(BASE.length)))), file = pathname.endsWith("/") ? join(at, "index.html") : at;
+  let name: string;
+  try { name = decodeURIComponent(pathname.slice(BASE.length)); } catch { return undefined; }
+  const at = join(dist, normalize(name)), file = pathname.endsWith("/") ? join(at, "index.html") : at;
   const found = file.startsWith(dist) ? statSync(file, { throwIfNoEntry: false }) : undefined;
   return found?.isFile() ? { file, size: found.size, type: TYPES[extname(file)] ?? "application/octet-stream" } : undefined;
 }

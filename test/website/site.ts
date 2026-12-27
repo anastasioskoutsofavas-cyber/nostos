@@ -53,7 +53,7 @@ export const test = base.extend<{ page: Page; asked: string[]; complaints: strin
       p.on("response", (r) => { if (r.status() >= 400) complaints.push(`${r.status()} ${r.url()}`); });
     };
     page.context().on("page", listen); listen(page);
-    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: (text: string) => { (window as unknown as { copied: string }).copied = text; return Promise.resolve(); } } }));
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: (text: string) => { (window as unknown as { copied: string }).copied = text; return Promise.resolve(); } }, configurable: true }));
     await run(page);
     expect(complaints).toEqual([]);
   },

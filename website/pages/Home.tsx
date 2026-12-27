@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BASE, BASE_UI, GITHUB, RELEASE } from "../address.ts";
+import { BASE, BASE_UI, GITHUB, STARTER } from "../address.ts";
 import type { Site } from "../parts.ts";
 import { Frame, Index, out } from "./Frame.tsx";
 import { Live } from "./Live.tsx";
@@ -13,7 +13,7 @@ npx playwright install chromium
 npm run storybook`;
 /** From the download to a change that has come home. Beside each step is what you choose, type or read there. */
 const steps = ({ was, now, plugin, skill }: Site["change"]): [what: string, about: ReactNode, there: ReactNode][] => [
-  ["Download the starter", "Unpack it. The parts, the plugin and a kit that’s ready to draw are all in there.", <a href={RELEASE} {...out}>nostos-starter.zip</a>],
+  ["Download the starter", "Unpack it. The parts, the plugin and a kit that’s ready to draw are all in there.", <a href={STARTER}>nostos-starter.zip</a>],
   ["Draw it in Figma", "In a new, empty file choose Plugins, Development, Import plugin from manifest. Run the plugin, choose the folder of the kit, and press Draw.", <pre>{"figma/plugin/manifest.json\nfigma/kit"}</pre>],
   ["Run it", "The Storybook’s first page shows every part. Keep it in git from the start: each kit you make names the commit it came from.", <Live piece="Command" lines={START} />],
   ["Change something in Figma", "A colour, a size, a corner, a whole look. In the plugin press Your changes, then Copy.", <pre>{plugin}</pre>],
@@ -37,10 +37,13 @@ export const Home = ({ site }: { site: Site }) => (
         <h1>One design system, in code and in Figma</h1>
         <div>
           <p>All {site.numbers.parts} elements of <a href={BASE_UI} {...out}>Base UI</a>, as plain React parts and as real Figma components. Change either one, and take it to the other.</p>
-          <a className="button" data-kind="primary" href={RELEASE} {...out}>Download the starter</a>
+          <a className="button" data-kind="primary" href={STARTER}>Download the starter</a>
         </div>
       </header>
-      <Live piece="System" groups={site.groups.map((g) => ({ name: g.name, parts: g.parts.map((p) => ({ ...shownOf(p), about: p.about })) }))} />
+      <Live piece="System" 
+        families={site.families.map((f) => ({ ...f, tokens: f.tokens.map(({ css, figma }) => ({ css, figma })) }))}
+        levels={site.levels.map((l) => ({ name: l.name, parts: l.parts.map((p) => ({ ...shownOf(p), about: p.about })) }))}
+      />
       <Room id="how" title="How to use it">
         <p>You need the Figma desktop app, where a free account is enough, and Node 22.12 or later.</p>
         <ol className="steps">{steps(site.change).map(([what, about, there]) => <li key={what}><h3>{what}</h3><p>{about}</p><div>{there}</div></li>)}</ol>
@@ -60,7 +63,7 @@ export const Home = ({ site }: { site: Site }) => (
           <li>Run by itself. You choose when to draw, and when to take something home.</li>
         </ul>
       </Room>
-      <div className="under grid"><Index groups={site.groups} /></div>
+      <div className="under grid"><Index site={site} /></div>
     </main>
   </Frame>
 );

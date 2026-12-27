@@ -1,5 +1,5 @@
 // What opens from the bar: a control for every token.
-import { useEffect, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "../../starter/src/button/Button";
 import { Down } from "../../starter/src/icons";
 import { Input } from "../../starter/src/input/Input";
@@ -7,8 +7,9 @@ import { Popover } from "../../starter/src/popover/Popover";
 import { Slider } from "../../starter/src/slider/Slider";
 import { Toggle } from "../../starter/src/toggle/Toggle";
 import { ToggleGroup } from "../../starter/src/toggle-group/ToggleGroup";
-import { bodyOf, contrast, controlOf, cornersOf, curves, fadedOf, isHex, linesOf, markOf, partOf, RANGES, timeOf, titleOf, UNIT, valueOf, weightOf, withPart, type Look, type Tint } from "./look.ts";
-import { setLook, tint, useLook } from "./wear.ts";
+import { bodyOf, contrast, controlOf, cornersOf, curves, fadedOf, heights, isHex, linesOf, markOf, partOf, RANGES, timeOf, titleOf, UNIT, valueOf, weightOf, withPart, type Look, type Tint } from "./look.ts";
+import { useOver } from "./over.ts";
+import { setColour, setLook, tint, useLook } from "./wear.ts";
 
 const Panel = ({ name, value, children }: { name: string; value?: number; children: ReactNode }) => (
   <Popover side="top" title={name} trigger={<button type="button" className="group">{name}{value !== undefined && <span>{value}</span>}<Down /></button>}><div className="panel">{children}</div></Popover>
@@ -16,17 +17,17 @@ const Panel = ({ name, value, children }: { name: string; value?: number; childr
 
 /** Any colour: picked, or written as it is in a design file. Beside it, how well it reads on the page's ground, and whether that is enough. */
 function Well({ name, value, least, onTake }: { name: string; value: string; least?: number; onTake: (hex: string) => void }) {
-  const look = useLook(), [draft, write] = useState<string | null>(null), reads = contrast(value, valueOf(look, "paper")), low = least !== undefined && reads < least;
+  const look = useLook(), says = useId(), read = least === undefined ? undefined : says, [draft, write] = useState<string | null>(null), reads = contrast(value, valueOf(look, "paper")), low = least !== undefined && reads < least;
   const take = (v: string) => {
     const hex = `#${v.trim().replace(/^#/, "").toLowerCase()}`, long = /^#[0-9a-f]{3}$/.test(hex) ? hex.replace(/[0-9a-f]/g, "$&$&") : hex;
     if (isHex(long)) onTake(long);
   };
   return (
     <div className="well">
-      <input type="color" aria-label={`${name}, pick`} value={value} onChange={(e) => take(e.target.value)} />
+      <input type="color" aria-label={`${name}, pick`} aria-describedby={read} value={value} onChange={(e) => take(e.target.value)} />
       <span>{name}</span>
-      <Input aria-label={`${name}, code`} value={draft ?? value} spellCheck={false} onValueChange={(v) => { write(v); take(v); }} onBlur={() => write(null)} />
-      <span className="reads" data-low={low || undefined}>{least !== undefined && <>{reads.toFixed(1)}{low && <b> low</b>}</>}</span>
+      <Input aria-label={`${name}, code`} aria-describedby={read} value={draft ?? value} spellCheck={false} onValueChange={(v) => { write(v); take(v); }} onBlur={() => write(null)} />
+      <span className="reads" id={read} data-low={low || undefined}>{least !== undefined && <>{reads.toFixed(1)}{low && <b> low</b>}</>}</span>
     </div>
   );
 }
@@ -36,7 +37,7 @@ export function Colours() {
   return (
     <Panel name="Colours">
       <p>In {look.dark ? "dark" : "light"}. The number is how clearly it reads on the ground.</p>
-      <Well name="Accent" value={valueOf(look, "accent")} least={3} onTake={(colour) => setLook({ colour })} />
+      <Well name="Accent" value={valueOf(look, "accent")} least={3} onTake={(accent) => (look.dark ? tint({ accent }) : setColour(accent))} />
       {WELLS.map(([name, token, least]) => <Well key={token} name={name} value={valueOf(look, token)} least={least} onTake={(v) => tint({ [token]: v })} />)}
     </Panel>
   );
@@ -46,14 +47,13 @@ export function Colours() {
 const Num = ({ label, value, of, to, className }: { label: string; value: number; of: readonly [number, number, number]; to: (v: number) => void; className?: string }) => (
   <Slider label={label} className={className} min={of[0]} max={of[1]} step={of[2]} value={value} onValueChange={(v) => to(v as number)} />
 );
-/** Three dots, one for each time. They cross over whenever a time or the curve is changed. */
+/** Three dots, one for each time. */
 function Runs() {
-  const look = useLook(), [over, go] = useState(false), is = [timeOf(look, "quick"), timeOf(look, "steady"), timeOf(look, "slow"), look.ease].join();
-  useEffect(() => { const t = setTimeout(() => go((was) => !was), 120); return () => clearTimeout(t); }, [is]);
+  const [over, run] = useOver(useLook());
   return (
     <div className="runs">
-      <div data-over={over || undefined} aria-hidden="true"><i /><i /><i /></div>
-      <Button onClick={() => go(!over)}>Play</Button>
+      <div data-over={over} aria-hidden="true"><i /><i /><i /></div>
+      <Button onClick={run}>Play</Button>
       <p>Your computer asks for less motion, so nothing moves here.</p>
     </div>
   );
@@ -71,7 +71,7 @@ export function Sizes() {
       </Panel>
       <Panel name="Space" value={unit}>
         <Num label="Grid" className="unit" value={unit} of={UNIT} to={(v) => setLook({ unit: v })} />
-        <Num label="Control height" value={controlOf(look)} of={[RANGES.control[0] * unit, RANGES.control[1] * unit, unit]} to={(v) => setLook({ control: v / unit })} />
+        <Num label="Control height" value={controlOf(look)} of={heights(look)} to={(v) => setLook({ control: v / unit })} />
         <Num label="Marks" value={markOf(look)} of={RANGES.mark} to={put("mark")} />
       </Panel>
       <Panel name="Shape" value={cornersOf(look)}>

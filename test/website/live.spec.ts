@@ -26,7 +26,7 @@ test("a part is chosen by its name, and stays on the side it is seen from", asyn
   const picture = page.getByRole("img", { name: /^Combobox in Figma/ });
   await expect(picture).toBeVisible();
   expect(await picture.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth > i.width))).toBe(true);
-  await expect(page.getByRole("link", { name: "More on combobox" })).toHaveAttribute("href", "/nostos/combobox/");
+  await expect(page.getByRole("link", { name: "See the combobox page" })).toHaveAttribute("href", "/nostos/combobox/");
 });
 
 test("the line between code and Figma moves by its buttons, by keys and by hand", async ({ page }) => {
@@ -153,14 +153,214 @@ test("on a phone the bar waits behind one button", async ({ page }) => {
   await expect(open).toBeFocused();
 });
 
-test("with everything at its largest, each page still fits the smallest phone", async ({ page }) => {
+test("the list goes from the tokens to the organisms, on the first page and beside a part", async ({ page }) => {
+  const levels = ["Tokens", "Atoms", "Molecules", "Organisms"];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(at(""));
+  expect(await page.locator(".names b").allTextContents()).toEqual(levels);
+  const tops = await page.locator(".names .name").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().bottom));
+  expect(Math.max(...tops), "all of it can be seen over the bar").toBeLessThan(840);
+  await page.goto(at("toolbar/"));
+  const beside = page.getByRole("navigation", { name: "The tokens and all the parts" });
+  expect(await beside.getByRole("heading").allTextContents()).toEqual(levels);
+  await beside.getByRole("link", { name: "Motion" }).click();
+  await expect(page).toHaveURL(at("tokens/#motion"));
+  await expect(page.getByRole("heading", { name: "Motion" })).toBeInViewport();
+});
+
+test("a family of tokens is seen at work, in code and as Figma has it, and follows the bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(at(""));
+  await page.getByRole("tab", { name: "Colours" }).click();
+  const stage = page.locator(".chosen");
+  await expect(stage.locator(".specimens > li")).toHaveCount(13);
+  await expect(stage.locator(".specimens > li", { hasText: /^--accent#/ })).toHaveText("--accent#1c1c1a");
+  await page.getByRole("radio", { name: "Aegean" }).click();
+  await expect(stage.locator(".specimens > li", { hasText: /^--accent#/ })).toHaveText("--accent#0b4aa9");
+  await stage.getByRole("tab", { name: "Code" }).click();
+  await expect(stage.locator("pre")).toContainText("--accent: #0b4aa9;");
+  await expect(stage.locator("pre")).toContainText('[data-theme="dark"]');
+  await expect(stage.locator("pre")).not.toContainText("--space-1");
+  await stage.getByRole("tab", { name: "Figma" }).click();
+  await expect(stage.getByRole("row", { name: /ink\/soft/ })).toHaveText("ink/soft#62625d#a8a8a1");
+  await page.getByRole("tab", { name: "Motion" }).click();
+  await expect(stage.getByRole("row", { name: /time\/quick/ })).toHaveText("time/quick120");
+  await expect(stage).toContainText("--ease stays in the code");
+  await stage.getByRole("link", { name: "See the motion tokens" }).click();
+  await expect(page).toHaveURL(at("tokens/#motion"));
+});
+
+for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]]) test(`the way to a part's own page is in sight, ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto(at(""));
+  await page.getByRole("tab", { name: "Accordion" }).click();
+  const way = page.getByRole("link", { name: "See the accordion page" });
+  await expect(way).toBeInViewport({ ratio: 1 });
+  const { x, y, width: w, height: h } = (await way.boundingBox())!;
+  expect(h).toBeGreaterThanOrEqual(32);
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("a"), [x + w / 2, y + h / 2]), "nothing lies over it").toBe(true);
+  await page.getByRole("tab", { name: "Code" }).click();
+  await page.locator(".code").getByRole("button", { name: "Copy" }).click();
+  await way.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Accordion");
+});
+
+test("a list longer than the window shows where you are in it", async ({ page }) => {
+  await page.goto(at("popover/"));
+  await expect(page.locator(".index [aria-current]")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("what stands side by side in an example doesn't touch", async ({ page }) => {
+  for (const [slug, piece] of [["button", ".button"], ["toggle", ".button"], ["avatar", ".avatar"]]) {
+    await page.goto(at(`${slug}/`));
+    await wakeAll(page);
+    const boxes = await page.locator(`.live ${piece}`).evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    expect(boxes.length, slug).toBeGreaterThan(1);
+    boxes.slice(1).forEach(([left], i) => expect(left - boxes[i][1], slug).toBeGreaterThanOrEqual(4));
+  }
+});
+
+test.describe("when something doesn't come", () => {
+  /** How the three browsers, and React, say that a file was lost. */
+  const said = /ERR_FAILED|Load failed|loading failed|error loading|Importing a module|due to access control|preloaded using link preload|dynamically imported|JSHandle@object/i;
+  /** Lets a file fail until it is allowed again. */
+  const lose = async (page: Page, file: RegExp) => { let lost = true; await page.context().route(file, (route) => (lost ? route.abort() : route.fallback())); return () => { lost = false; }; };
+  test("one example that is lost leaves the rest of the page, and is asked for again", async ({ page, complaints }) => {
+    const again = await lose(page, /\/assets\/accordion-[^/]+\.js$/);
+    await page.goto(at(""));
+    await page.getByRole("tab", { name: "Accordion" }).click();
+    await expect(page.locator(".stage")).toContainText("It didn’t load.");
+    await page.getByRole("tab", { name: "Select", exact: true }).click();
+    await expect(page.locator(".stage").getByRole("combobox")).toBeVisible();
+    await page.getByRole("tab", { name: "Accordion" }).click();
+    await expect(page.locator(".stage")).toContainText("It didn’t load.");
+    again();
+    await press(page, "Try again");
+    await expect(page.getByRole("button", { name: "Can I send one again?" })).toBeVisible();
+    expect(complaints.splice(0).filter((c) => !said.test(c))).toEqual([]);
+  });
+  test("a piece whose script is lost comes at the next press", async ({ page, complaints }) => {
+    const again = await lose(page, /\/assets\/Make-[^/]+\.js$/);
+    const failed = page.waitForEvent("requestfailed", (r) => r.url().includes("/Make-"));
+    await page.goto(at(""));
+    await failed;
+    again();
+    await press(page, "Ink");
+    await expect.poll(() => token(page, "--radius-2")).toBe("0");
+    expect(complaints.splice(0).filter((c) => !said.test(c))).toEqual([]);
+  });
+  test("an example on its way says so", async ({ page }) => {
+    let go = () => {};
+    const held = new Promise<void>((r) => { go = r; });
+    await page.context().route(/\/assets\/menubar-[^/]+\.js$/, async (route) => { await held; await route.fallback(); });
+    await page.goto(at(""));
+    await page.getByRole("tab", { name: "Menubar" }).click();
+    await expect(page.locator(".stage").getByRole("status")).toHaveText("On its way");
+    go();
+    await expect(page.locator(".stage").getByRole("menubar")).toBeVisible();
+  });
+  test("where nothing can be copied, it says so", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+    await page.goto(at("button/"));
+    await press(page, "Copy tokens");
+    await expect(page.getByText("Your browser didn’t let the page copy it")).toBeVisible();
+  });
+});
+
+test("the page of the tokens tells the look that was kept", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("nostos-look", '{"dark":true,"colour":"fig"}'));
+  await page.goto(at("tokens/"));
+  await wakeAll(page);
+  await expect(page.locator('[data-value="accent"]')).toHaveText("#eaa3d6");
+  await expect(page.locator('[data-value="paper"]')).toHaveText("#161615");
+});
+
+test("a look kept from an older version of the website is worked out once, not on every page", async ({ page }) => {
+  await page.goto(at(""));
+  await page.evaluate(() => { localStorage.setItem("nostos-look", '{"dark":true,"colour":"fig"}'); localStorage.setItem("nostos-worn", '{"v":"old","theme":"dark","css":""}'); });
+  await page.goto(at("dialog/"));
+  await wakeAll(page);
+  await expect.poll(() => token(page, "--accent")).toBe("#eaa3d6");
+  // On the next page it is there before any script.
+  await page.context().route("**/assets/*.js", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.goto(at("select/"));
+  expect([await token(page, "--accent"), await page.locator("html").getAttribute("data-theme")]).toEqual(["#eaa3d6", "dark"]);
+});
+
+test("an accent is the one you give, in the theme that is on", async ({ page }) => {
+  await page.goto(at("button/"));
+  await wakeAll(page);
+  await press(page, "Dark");
+  await press(page, /^Colours/);
+  const code = page.getByRole("textbox", { name: "Accent, code" });
+  await code.fill("#102030");
+  await code.blur();
+  await expect(code).toHaveValue("#102030");
+  expect(await token(page, "--accent")).toBe("#102030");
+  // How hard it is to read there is said, and read out with the field.
+  await expect(code).toHaveAccessibleDescription(/^1\.\d low$/);
+  await page.keyboard.press("Escape");
+  await press(page, "Light");
+  await expect.poll(() => token(page, "--accent")).toBe("#1c1c1a");
+  // One given in light goes with it into the dark, as light as it must be to be read there.
+  await press(page, /^Colours/);
+  await code.fill("#102030");
+  await page.keyboard.press("Escape");
+  await press(page, "Dark");
+  await expect.poll(() => token(page, "--accent")).not.toBe("#102030");
+  // One of the five is itself in both.
+  await page.getByRole("radio", { name: "Fig" }).click();
+  await expect.poll(() => token(page, "--accent")).toBe("#eaa3d6");
+});
+
+test("what a press replaces can be brought back, and the keyboard keeps its place", async ({ page }) => {
+  await page.goto(at("button/"));
+  await wakeAll(page);
+  await press(page, /^Shape/);
+  await page.getByRole("dialog", { name: "Shape" }).getByRole("slider", { name: "Corners" }).press("End");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Reset" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Copy tokens" })).toBeFocused();
+  await expect.poll(() => token(page, "--radius-2")).toBe(".5rem");
+  await press(page, "Undo");
+  await expect.poll(() => token(page, "--radius-2")).toBe("1rem");
+  await press(page, "Ink");
+  await press(page, "Undo");
+  await expect.poll(() => token(page, "--radius-2")).toBe("1rem");
+});
+
+test("the bar holds all it has, whatever its letters", async ({ page }) => {
+  await page.goto(at("button/"));
+  await wakeAll(page);
+  for (const type of ["inter", "mono", "Fira Code", "Bricolage Grotesque"]) for (const width of [1024, 1152, 1280, 1366, 1440, 1728]) {
+    await page.setViewportSize({ width, height: 800 });
+    // As another window would change it.
+    await page.evaluate((t) => { localStorage.setItem("nostos-look", JSON.stringify({ colour: "aegean", corners: 3, type: t })); dispatchEvent(new StorageEvent("storage", { key: "nostos-look" })); }, type);
+    await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+    await page.evaluate((t) => document.fonts.load(`550 13px "${t}"`), type);
+    const wrong = await page.locator(".controls").evaluate((bar) => {
+      const all = [...bar.querySelectorAll("button, [role=radio], input")].filter((e) => e.checkVisibility() && !e.closest(".font") && e.getBoundingClientRect().width > 2).concat([...bar.querySelectorAll(".font")]).map((e) => ({ name: e.textContent || e.getAttribute("aria-label"), r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left);
+      return all.flatMap((e, i) => [...(e.r.right > innerWidth || e.r.left < 0 ? [`${e.name} leaves the window`] : []), ...(i && e.r.left < all[i - 1].r.right - 0.5 ? [`${e.name} lies on ${all[i - 1].name}`] : [])]);
+    });
+    expect(wrong, `${type} at ${width}`).toEqual([]);
+  }
+});
+
+test("with everything at its largest, each page still fits, from the smallest phone up", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addInitScript(() => localStorage.setItem("nostos-look", JSON.stringify({ unit: 6, text: 18, title: 32, control: 12, lines: 1.8, mark: 24, type: "mono" })));
   for (const path of ["", "tokens/", "number-field/", "toolbar/"]) {
     await page.goto(at(path));
     await wakeAll(page);
     expect(await token(page, "--space-1")).toBe("0.375rem");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
+    for (const width of [320, 640, 768, 1024]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} at ${width}`).toBe(0);
+      const tops = await page.locator(".bar").evaluate((bar) => [...bar.querySelectorAll("a, button")].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+      tops.slice(1).forEach(([left], i) => expect(left, `the top of ${path} at ${width}`).toBeGreaterThanOrEqual(tops[i][1]));
+    }
+    await page.setViewportSize({ width: 320, height: 640 });
   }
 });
 

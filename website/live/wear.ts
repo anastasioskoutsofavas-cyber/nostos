@@ -32,6 +32,9 @@ export function setLook(to: Partial<Look>) {
 /** A colour changed by hand, in the theme that is on. */
 export const tint = (to: Tint) => setLook(now.dark ? { night: { ...now.night, ...to } } : { light: { ...now.light, ...to } });
 
+/** One of the five is itself in both themes. One of the visitor's own is what it is in light, and is made to be read in dark. */
+export const setColour = (colour: string) => { const night = { ...now.night }; delete night.accent; setLook({ colour, night }); };
+
 export const onLook = (hear: (look: Look) => void) => { heard.add(hear); return () => { heard.delete(hear); }; };
 export const lookNow = () => now;
 /** The first look is what the page was drawn in, so that is what it starts from. */
@@ -39,8 +42,9 @@ export const useLook = () => useSyncExternalStore(onLook, lookNow, () => first);
 
 /** Takes up what was kept, and follows what another page or window changes. */
 export function begin() {
-  const again = () => { now = kept(); wear(); say(); };
-  again();
+  const again = () => { const css = (now = kept(), wear()); say(); return css; }, css = again();
+  // Another version of the website had worked out what was kept: the next page finds it as this one does.
+  try { if (localStorage.getItem(LOOK) && localStorage.getItem(WORN) !== css) localStorage.setItem(WORN, css); } catch { /* As above. */ }
   addEventListener("storage", (e) => { if (e.key === LOOK || e.key === null) again(); });
   addEventListener("pageshow", (e) => { if (e.persisted) again(); });
 }
