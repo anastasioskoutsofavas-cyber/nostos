@@ -15,7 +15,7 @@
   box-shadow: 0 8px 24px var(--shade);
   overflow-y: auto;
   transform-origin: var(--transform-origin);
-  transition: opacity 120ms, scale 120ms;
+  transition: opacity var(--time-quick) var(--ease), scale var(--time-quick) var(--ease);
 
   &[data-starting-style],
   &[data-ending-style] {

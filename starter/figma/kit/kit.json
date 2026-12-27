@@ -2,7 +2,7 @@
  "format": 3,
  "project": "starter",
  "version": "0.1.0",
- "commit": "9e27d992b5",
+ "commit": "e9a92207d0",
  "themes": [
   "Light",
   "Dark"
@@ -960,9 +960,51 @@
    "scopes": [
     "FONT_WEIGHT"
    ]
+  },
+  {
+   "key": "Size and type/time-quick",
+   "collection": "Size and type",
+   "name": "time/quick",
+   "type": "FLOAT",
+   "value": 120,
+   "css": "--time-quick",
+   "code": ".12s",
+   "from": "--time-quick",
+   "about": "",
+   "scopes": []
+  },
+  {
+   "key": "Size and type/time-steady",
+   "collection": "Size and type",
+   "name": "time/steady",
+   "type": "FLOAT",
+   "value": 200,
+   "css": "--time-steady",
+   "code": ".2s",
+   "from": "--time-steady",
+   "about": "",
+   "scopes": []
+  },
+  {
+   "key": "Size and type/time-slow",
+   "collection": "Size and type",
+   "name": "time/slow",
+   "type": "FLOAT",
+   "value": 300,
+   "css": "--time-slow",
+   "code": ".3s",
+   "from": "--time-slow",
+   "about": "",
+   "scopes": []
   }
  ],
- "skipped": [],
+ "skipped": [
+  {
+   "from": "--ease",
+   "css": "--ease",
+   "reason": "cubic-bezier(.32, .72, 0, 1) is several numbers, and a variable holds one."
+  }
+ ],
  "textStyles": [
   {
    "key": "style/Body",

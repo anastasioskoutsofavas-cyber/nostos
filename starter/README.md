@@ -4,7 +4,7 @@
 > This page is written for the download: [`nostos-starter.zip`](https://github.com/anastasioskoutsofavas-cyber/nostos/releases/latest) has the plugin and the skill at the places it names. Here in the repository they stand beside this folder, in [`plugin`](../plugin) and [`skills`](../skills/figma-design-system).
 
 <!-- in both -->
-Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, in light and dark, and the sizes and letters the parts share. Take it, rename it, make it yours, in Figma or in the code.
+Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, in light and dark, the sizes and letters the parts share, and how they move. Take it, rename it, make it yours, in Figma or in the code.
 
 - **Actions:** button, toggle, toggle group, toolbar
 - **Forms:** field, fieldset, form, input, password field, number field, OTP field, select, combobox, autocomplete, listbox, checkbox, checkbox group, radio, radio group, switch, slider
@@ -53,6 +53,8 @@ It says each change in the code's own names, and where it would go, and asks. No
 2. `npm run build-storybook`, then `npm run kit`. It takes a minute or two. Commit `figma/kit` too: whoever draws it then needs nothing but this folder.
 3. In the same Figma file, run the plugin, choose `figma/kit` again, and press Draw. What you changed in Figma stays as you made it.
 
+The three times are variables in Figma too, to read and to change there. The curve they follow, `--ease`, is four numbers, and a variable holds one: it stays in the code.
+
 ## Another look
 
 A look is one file, and `looks` holds three. **Paper** is the one you start with. **Ink** is black on white, with every line drawn and square corners. **Soft** is a cool grey ground, with round corners and one colour. To take one, put it in place of the tokens:
@@ -86,7 +88,7 @@ import { Button } from "./src/button/Button";
 
 | Where | What it is |
 | --- | --- |
-| `src/tokens.css` | Every colour, and the sizes and letters the parts share |
+| `src/tokens.css` | Every colour, the sizes and letters the parts share, and how they move |
 | `src/base.css` | The font, and the page itself |
 | `looks` | Three looks, each one file to put in place of `src/tokens.css` |
 | `src/button` and the others | A part: its component and its CSS |

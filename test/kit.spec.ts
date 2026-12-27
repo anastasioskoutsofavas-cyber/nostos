@@ -18,8 +18,11 @@ test("the kit in the starter is the one its code gives", () => {
   // In place of the one that lies there, as anyone makes it again, on whichever computer.
   cpSync(lies, made, { recursive: true });
   const said = execFileSync("node", [here("../skills/figma-design-system/scripts/generate.mjs"), join(folder, "settings.mjs")], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-  // Its size, and nothing to explain to whoever makes it for the first time.
-  expect(said.trimEnd().split("\n")).toEqual([expect.stringMatching(/^\S*kit: \d+ variables, \d+ parts in \d+ looks, from \w+\.$/)]);
+  // Its size, and the one token Figma has nothing for: the starter's README says so too.
+  expect(said.trimEnd().split("\n")).toEqual([
+    expect.stringMatching(/^\S*kit: \d+ variables, \d+ parts in \d+ looks, from \w+\.$/),
+    "--ease isn't a variable: cubic-bezier(.32, .72, 0, 1) is several numbers, and a variable holds one.",
+  ]);
   const [now, last] = [made, lies].map((kit) => ({
     // Only the commit it names may be another one: a commit can get a new name on its way here.
     kit: { ...JSON.parse(readFileSync(join(kit, "kit.json"), "utf8")), commit: "" },
