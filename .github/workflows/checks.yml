@@ -70,7 +70,7 @@ jobs:
         run: npm test -- --shard=${{ matrix.part }}/3
 
   # What the skill measures, the plugin's window, each of the starter's examples in both themes and in each look, its kit
-  # made again, and the promise kept from its zip. In four parts that take about as long, side by side.
+  # made again, and the promise kept from its zip; and the website. In five parts that take about as long, side by side.
   browser:
     name: browser (${{ matrix.part }})
     strategy:
@@ -86,6 +86,9 @@ jobs:
             files: test/stories test/states test/works test/copied
           - part: looks
             files: test/looks test/narrow
+          - part: website
+            files: test/website/
+            browsers: chromium webkit firefox
     runs-on: ubuntu-latest
     timeout-minutes: 45 # for what hangs
     steps:
@@ -110,8 +113,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build the website
+        if: matrix.part == 'website'
+        run: npm run build:website
+
       - name: Browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browsers || 'chromium' }}
 
       - name: Browser tests
         run: npm run test:browser -- ${{ matrix.files }}

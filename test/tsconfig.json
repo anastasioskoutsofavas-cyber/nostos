@@ -1,5 +1,5 @@
 {
   "extends": "../plugin/test/tsconfig.json",
-  "include": ["."],
+  "include": [".", "../node_modules/vite/client.d.ts"],
   "exclude": ["skill"]
 }

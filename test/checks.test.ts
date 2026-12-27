@@ -17,7 +17,7 @@ test("each browser test runs in exactly one part of the checks", () => {
   const parts = [...checks.matchAll(/^ +files: (.+)$/gm)].map(([, files]) => files.trim().split(" "));
   const tests = ["plugin", "test"].flatMap((folder) =>
     readdirSync(new URL(folder, root), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".spec.ts")).map((file) => `${folder}/${file}`));
-  expect([parts.length, tests.length > 10]).toEqual([4, true]);
+  expect([parts.length, tests.length > 10]).toEqual([5, true]);
   // As the command reads them: each is a pattern for a part of the path.
   for (const file of tests) expect(parts.filter((files) => files.some((f) => new RegExp(f).test(file))), file).toHaveLength(1);
 });

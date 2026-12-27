@@ -65,13 +65,14 @@ You need React components in a Storybook, with their colours and sizes as CSS va
 | [`starter`](starter) | The parts, their Storybook, and the kit made from them |
 | [`plugin`](plugin) | The Figma plugin that draws a kit and lists what you changed |
 | [`skills/figma-design-system`](skills/figma-design-system) | The skill that measures your parts in a browser, writes the kit, and takes your changes home |
+| [`website`](website) | A page for each part: at work, in code and in Figma |
 
 To work on it yourself, with [Node](https://nodejs.org) 26:
 
 ```sh
 npm ci && npm ci --prefix starter
-npx playwright install chromium
-npm run build
+npx playwright install chromium webkit firefox
+npm run build && npm run build:website
 npm test
 npm run test:browser
 ```
