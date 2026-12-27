@@ -16,6 +16,8 @@ It draws the design system in your code as a real Figma file: variables, text st
 
 It works on a free Figma account. It is free itself, and its tools upload nothing.
 
+**[See it at work](https://tasos.outboxed.net/nostos/):** every part as you write it and as Figma has it, its tokens to change on the page, and [its Storybook](https://tasos.outboxed.net/nostos/storybook/).
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="pictures/round-trip.png">
   <img src="pictures/round-trip.gif" width="1280" alt="In Figma, the colour accent goes from black to purple, and every button follows. The plugin says that one change in words. In the code, one line is another, and the page has the new colour.">
