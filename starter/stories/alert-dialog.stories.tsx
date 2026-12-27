@@ -3,7 +3,7 @@ import { DialogClose } from "../src/dialog/Dialog";
 import { asByPointer } from "./by-pointer";
 import { AlertDialog } from "../src/alert-dialog/AlertDialog";
 
-export default { title: "Over the page/Alert dialog" };
+export default { title: "Organisms/Alert dialog" };
 export const Open = {
   render: () => (
     <AlertDialog

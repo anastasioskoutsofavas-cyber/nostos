@@ -4,7 +4,7 @@ import { Input } from "../src/input/Input";
 import { asByPointer } from "./by-pointer";
 import { Dialog, DialogClose } from "../src/dialog/Dialog";
 
-export default { title: "Over the page/Dialog" };
+export default { title: "Organisms/Dialog" };
 export const Open = {
   render: () => (
     <Dialog

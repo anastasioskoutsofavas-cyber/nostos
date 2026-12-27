@@ -1,7 +1,7 @@
 import { Button } from "../src/button/Button";
 import { Menu, MenuItem, MenuLine } from "../src/menu/Menu";
 
-export default { title: "Menus/Menu" };
+export default { title: "Molecules/Menu" };
 export const Open = () => (
   <Menu trigger={<Button>File</Button>} defaultOpen modal={false}>
     <MenuItem keys="⌘N">New</MenuItem>

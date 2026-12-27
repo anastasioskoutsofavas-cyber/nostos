@@ -4,7 +4,7 @@ import { NumberField } from "../src/number-field/NumberField";
 import { asByPointer } from "./by-pointer";
 import { Popover } from "../src/popover/Popover";
 
-export default { title: "Over the page/Popover" };
+export default { title: "Organisms/Popover" };
 export const Open = {
   render: () => (
     <Popover trigger={<Button>Size</Button>} title="Size of the picture" text="In millimetres, as it prints." defaultOpen>

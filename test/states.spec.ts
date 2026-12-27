@@ -6,7 +6,7 @@ const disabled = stories.filter((id) => id.endsWith("disabled"));
 
 test("each part that can be disabled has an example of it", () => {
   expect([...new Set(disabled.map((id) => id.split("--")[0]))].sort()).toEqual([
-    "actions-button", "actions-icon-button", "actions-toggle", "actions-toggle-group", "forms-autocomplete", "forms-checkbox", "forms-combobox", "forms-field", "forms-input", "forms-listbox", "forms-number-field", "forms-otp-field", "forms-password-field", "forms-radio", "forms-select", "forms-slider", "forms-switch", "showing-accordion", "showing-collapsible",
+    "atoms-button", "atoms-icon-button", "atoms-toggle", "molecules-toggle-group", "molecules-autocomplete", "atoms-checkbox", "molecules-combobox", "molecules-field", "atoms-input", "molecules-listbox", "molecules-number-field", "molecules-otp-field", "molecules-password-field", "atoms-radio", "molecules-select", "molecules-slider", "atoms-switch", "organisms-accordion", "organisms-collapsible",
   ]);
 });
 

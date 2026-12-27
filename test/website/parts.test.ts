@@ -34,15 +34,15 @@ test("a part's page has its properties, states, files and tokens", () => {
   expect(select.props.own.map((p) => p.name)).toContain("options");
   expect(select.states.map((s) => s.says)).toEqual(["Rest", "Chosen", "Invalid", "Disabled", "Open", "Elsewhere", "Gone"]);
   expect(select.states.filter((s) => !s.live).map((s) => s.says)).toEqual(["Open", "Elsewhere", "Gone"]);
-  expect(select.states[0].id).toBe("forms-select--rest");
+  expect(select.states[0].id).toBe("molecules-select--rest");
   expect(select.files).toContain("select/Select.tsx");
   expect(select.files).toContain("options/options.css");
   expect(select.tokens).toEqual(expect.arrayContaining(["--focus", "--time-quick", "--ease"]));
   expect(part("button").props.own).toEqual([{ name: "kind", type: '"primary" | "secondary" | "quiet"', optional: true, default: '"secondary"' }]);
-  expect(part("button").states.map((s) => s.id)).toContain("actions-button--as-a-link");
-  expect(part("toast").states.map((s) => s.id)).toEqual(["over-the-page-toast--plain", "over-the-page-toast--error"]);
+  expect(part("button").states.map((s) => s.id)).toContain("atoms-button--as-a-link");
+  expect(part("toast").states.map((s) => s.id)).toEqual(["molecules-toast--plain", "molecules-toast--error"]);
   expect(site.parts.filter((p) => p.preview).map((p) => p.slug)).toEqual(["password-field", "listbox"]);
-  expect(part("checkbox-group").states.map((s) => s.id).every((id) => id.startsWith("forms-checkbox--"))).toBe(true);
+  expect(part("checkbox-group").states.map((s) => s.id).every((id) => id.startsWith("atoms-checkbox--"))).toBe(true);
 });
 
 test("it names all the tokens, each with its variable in Figma, and says of the curve that it has none", () => {

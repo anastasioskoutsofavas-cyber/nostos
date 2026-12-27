@@ -1,7 +1,7 @@
 import { Button } from "../src/button/Button";
 import { Tooltip } from "../src/tooltip/Tooltip";
 
-export default { title: "Over the page/Tooltip" };
+export default { title: "Atoms/Tooltip" };
 export const Open = () => <Tooltip text="Copies the link" defaultOpen><Button>Share</Button></Tooltip>;
 /** One is open at a time: go to the others by keyboard, or by pointer. */
 export const Sides = () => (

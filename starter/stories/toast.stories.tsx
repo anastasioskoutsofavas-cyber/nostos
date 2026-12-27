@@ -6,6 +6,6 @@ const waiting = { title: "Two invoices wait to be sent", description: "They go w
 const say = () => void toast.add(waiting);
 const warn = () => void toast.add({ ...waiting, type: "error", priority: "high" });
 
-export default { title: "Over the page/Toast" };
+export default { title: "Molecules/Toast" };
 export const Plain = { render: () => <Toasts><Button onClick={say}>Say it again</Button></Toasts>, play: async () => say() };
 export const Error = { render: () => <Toasts><Button onClick={warn}>Say it again</Button></Toasts>, play: async () => warn() };

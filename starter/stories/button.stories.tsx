@@ -1,6 +1,6 @@
 import { Button } from "../src/button/Button";
 
-export default { title: "Actions/Button" };
+export default { title: "Atoms/Button" };
 export const Primary = () => <Button kind="primary">Save</Button>;
 export const Secondary = () => <Button>Save</Button>;
 export const Quiet = () => <Button kind="quiet">Save</Button>;

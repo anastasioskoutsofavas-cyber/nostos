@@ -6,11 +6,11 @@
 <!-- in both -->
 Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, in light and dark, the sizes and letters the parts share, and how they move. Take it, rename it, make it yours, in Figma or in the code.
 
-- **Actions:** button, toggle, toggle group, toolbar
-- **Forms:** field, fieldset, form, input, password field, number field, OTP field, select, combobox, autocomplete, listbox, checkbox, checkbox group, radio, radio group, switch, slider
-- **Menus:** menu, context menu, menubar, navigation menu, tabs
-- **Over the page:** dialog, alert dialog, drawer, popover, preview card, tooltip, toast
-- **Showing:** accordion, collapsible, avatar, meter, progress, scroll area, separator
+They stand in the order of atomic design, here, in the Storybook and in Figma. First come the tokens. Atoms are the smallest parts, molecules are made of those, and organisms are whole pieces of a page.
+
+- **Atoms:** button, toggle, input, checkbox, radio, switch, avatar, separator, tooltip
+- **Molecules:** field, password field, number field, OTP field, select, combobox, autocomplete, listbox, checkbox group, radio group, slider, toggle group, tabs, menu, context menu, menubar, preview card, toast, meter, progress
+- **Organisms:** form, fieldset, toolbar, navigation menu, accordion, collapsible, scroll area, dialog, alert dialog, drawer, popover
 
 Listbox and password field are still previews in Base UI, so a later version may change them.
 

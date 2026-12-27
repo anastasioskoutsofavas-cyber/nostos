@@ -8,7 +8,7 @@ const Settings = (props: Partial<CollapsibleProps>) => (
   </Collapsible>
 );
 
-export default { title: "Showing/Collapsible", parameters: { width: "17.5rem" } };
+export default { title: "Organisms/Collapsible", parameters: { width: "17.5rem" } };
 export const Open = () => <Settings defaultOpen />;
 export const Closed = () => <Settings />;
 export const OpenDisabled = () => <Settings defaultOpen disabled />;

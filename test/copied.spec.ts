@@ -51,7 +51,7 @@ test("a class someone gives a part comes beside its own", async ({ page }) => {
 
 test("a link that takes the button's class looks like one", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // Colours that are there at once, not on their way.
-  await show(page, "actions-button--as-a-link");
+  await show(page, "atoms-button--as-a-link");
   const other = await page.getByRole("link", { name: "See the prices" }).evaluate((link) =>
     ["primary", "secondary", "quiet"].flatMap((kind) => {
       const button = document.createElement("button");

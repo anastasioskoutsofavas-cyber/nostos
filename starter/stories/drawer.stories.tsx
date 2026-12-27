@@ -5,7 +5,7 @@ import { Input } from "../src/input/Input";
 import { asByPointer } from "./by-pointer";
 import { Drawer } from "../src/drawer/Drawer";
 
-export default { title: "Over the page/Drawer" };
+export default { title: "Organisms/Drawer" };
 export const Open = {
   render: () => (
     <Drawer trigger={<Button>Filters</Button>} title="Filters" defaultOpen modal={false}>
