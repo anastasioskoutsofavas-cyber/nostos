@@ -350,6 +350,7 @@ test("a collapsible opens and closes, and says so", async ({ page }) => {
 });
 
 test("a toggle stays on until it is pressed again, and a button whose menu is open doesn't look like one", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // A colour that is there at once, not on its way.
   const ground = () => page.locator(".button").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await show(page, "actions-toggle--off");
   const pin = button(page, "Pin");
