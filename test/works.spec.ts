@@ -259,8 +259,13 @@ test("a toast is shown from anywhere, does what its button says, and goes by its
   await toasts.first().hover();
   await toasts.first().getByRole("button", { name: "Try now" }).click();
   await expect(page.getByText("Sending them now")).toBeVisible();
+  // One that still slides in goes from under the pointer, and then they fold together, as they should.
+  const atRest = () =>
+    page.waitForFunction(() => !document.querySelector(".toast:is([data-starting-style], [data-ending-style])") && document.getAnimations().every((a) => a.playState !== "running"));
   while (await toasts.count()) {
     const left = await toasts.count();
+    await atRest();
+    await toasts.first().hover();
     await toasts.first().getByRole("button", { name: "Close" }).click();
     await expect(toasts).toHaveCount(left - 1);
   }
