@@ -9,7 +9,7 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 export default {
   project: "starter", // your own name goes here, before the first drawing you want to keep
-  version: "0.1.0",
+  version: "0.1.1",
   folder: here(".."),
   source: ["src", "stories"],
   storybook: here("../storybook-static"),
