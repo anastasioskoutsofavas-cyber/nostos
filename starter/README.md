@@ -6,7 +6,7 @@
 <!-- in both -->
 Every element of [Base UI](https://base-ui.com) as a plain part in React, all 40 of them. One file holds every colour, in light and dark, the sizes and letters the parts share, and how they move. Take it, rename it, make it yours, in Figma or in the code.
 
-They stand in the order of atomic design, here, in the Storybook and in Figma. First come the tokens. Atoms are the smallest parts, molecules are made of those, and organisms are whole pieces of a page.
+They stand in the order of atomic design, here, in the Storybook and in Figma. Under them all are the tokens, in `src/tokens.css`. Atoms are the smallest parts, molecules are made of those, and organisms are whole pieces of a page.
 
 - **Atoms:** button, toggle, input, checkbox, radio, switch, avatar, separator, tooltip
 - **Molecules:** field, password field, number field, OTP field, select, combobox, autocomplete, listbox, checkbox group, radio group, slider, toggle group, tabs, menu, context menu, menubar, preview card, toast, meter, progress

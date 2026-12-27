@@ -196,9 +196,13 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]]) test(`the
   await page.getByRole("tab", { name: "Accordion" }).click();
   const way = page.getByRole("link", { name: "See the accordion page" });
   await expect(way).toBeInViewport({ ratio: 1 });
-  const { x, y, width: w, height: h } = (await way.boundingBox())!;
+  await expect(way).toHaveAttribute("data-kind", "secondary");
+  const { x, y, width: w, height: h } = (await way.boundingBox())!, stage = (await page.locator(".stage").boundingBox())!, words = (await page.locator(".about p").boundingBox())!;
   expect(h).toBeGreaterThanOrEqual(32);
-  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("a"), [x + w / 2, y + h / 2]), "nothing lies over it").toBe(true);
+  expect(y, "under the stage").toBeGreaterThanOrEqual(stage.y + stage.height);
+  expect(x + w, "at its right edge").toBeCloseTo(stage.x + stage.width, 0);
+  expect(words.y >= y - 1 && words.y < y + h, "beside what the part is").toBe(true);
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("a"), [x + w / 2, y + h - 2]), "nothing lies over it").toBe(true);
   await page.getByRole("tab", { name: "Code" }).click();
   await page.locator(".code").getByRole("button", { name: "Copy" }).click();
   await way.click();

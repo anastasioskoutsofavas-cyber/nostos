@@ -26,10 +26,12 @@ export default function System({ families, levels }: { families: Named[]; levels
         ))}
       </Tabs.List>
       <Tabs.Panel className="chosen" value={slug} tabIndex={-1}>
-        {part && <a className="button way" data-kind="primary" href={`${BASE}${slug}/`}>See the {within(part.name)} page</a>}
-        {family && <a className="button way" data-kind="primary" href={`${BASE}tokens/#${slug}`}>See the {slug.replace("colours", "colour")} tokens</a>}
         {part ? <Sides part={part} side={side} onSide={turn} /> : family ? <FamilySides family={family} side={side} onSide={turn} /> : <Slide />}
-        <p className="about">{part?.about ?? family?.about ?? "The same parts from both sides. Move the line, change a token below, or choose one from the list."}</p>
+        <div className="about">
+          <p>{part?.about ?? family?.about ?? "The same parts from both sides. Move the line, change a token below, or choose one from the list."}</p>
+          {part && <a className="button" data-kind="secondary" href={`${BASE}${slug}/`}>See the {within(part.name)} page</a>}
+          {family && <a className="button" data-kind="secondary" href={`${BASE}tokens/#${slug}`}>See the {slug.replace("colours", "colour")} tokens</a>}
+        </div>
       </Tabs.Panel>
     </Tabs.Root>
   );
