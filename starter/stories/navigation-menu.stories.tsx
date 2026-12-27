@@ -12,6 +12,6 @@ const Main = ({ open }: { open?: string }) => (
   </NavigationMenu>
 );
 
-export default { title: "Menus/Navigation menu" };
+export default { title: "Organisms/Navigation menu" };
 export const Rest = () => <Main />;
 export const Open = () => <Main open="guides" />;

@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { show } from "./starter.ts";
 
 test("a form says at each field what is missing, and goes to the first", async ({ page }) => {
-  await show(page, "forms-form--rest");
+  await show(page, "organisms-form--rest");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.locator(".field-error")).toHaveCount(2);
   for (const said of await page.locator(".field-error").all()) await expect(said).not.toBeEmpty();
@@ -13,14 +13,14 @@ test("a form says at each field what is missing, and goes to the first", async (
 });
 
 test("a form shows what the server found at its field", async ({ page }) => {
-  await show(page, "forms-form--refused");
+  await show(page, "organisms-form--refused");
   await expect(page.getByText("This address is in use already.")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveAccessibleDescription(/in use already/);
   await expect(page.getByText("As it should appear on the invoice.")).toBeVisible();
 });
 
 test("a password shows when asked", async ({ page }) => {
-  await show(page, "forms-password-field--hidden");
+  await show(page, "molecules-password-field--hidden");
   const line = page.getByLabel("Password", { exact: true });
   await expect(line).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Show password" }).click();
@@ -28,7 +28,7 @@ test("a password shows when asked", async ({ page }) => {
 });
 
 test("a number goes up and down by its buttons, and stops at its least", async ({ page }) => {
-  await show(page, "forms-number-field--rest");
+  await show(page, "molecules-number-field--rest");
   const line = page.getByLabel("Guests");
   await page.getByRole("button", { name: "Increase" }).click();
   await expect(line).toHaveValue("3");
@@ -40,7 +40,7 @@ test("a number goes up and down by its buttons, and stops at its least", async (
 });
 
 test("a code goes from box to box as it is typed", async ({ page }) => {
-  await show(page, "forms-otp-field--empty");
+  await show(page, "molecules-otp-field--empty");
   await page.getByRole("textbox", { name: "Code" }).click();
   await page.keyboard.type("420917");
   const boxes = page.locator(".otp-field > .input");
@@ -49,7 +49,7 @@ test("a code goes from box to box as it is typed", async ({ page }) => {
 });
 
 test("one checkbox ticks all of its group", async ({ page }) => {
-  await show(page, "forms-checkbox--group-with-all");
+  await show(page, "atoms-checkbox--group-with-all");
   const all = page.getByRole("checkbox", { name: "Everything" });
   await expect(all).toHaveAttribute("aria-checked", "mixed");
   await all.click();
@@ -57,17 +57,17 @@ test("one checkbox ticks all of its group", async ({ page }) => {
 });
 
 test("a slider goes by the arrow keys, and says its number", async ({ page }) => {
-  await show(page, "forms-slider--one");
+  await show(page, "molecules-slider--one");
   await page.getByRole("slider", { name: "Volume" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".amount-value")).toHaveText("41");
-  await show(page, "forms-slider--two");
+  await show(page, "molecules-slider--two");
   await expect(page.getByLabel("Price, from")).toHaveValue("20");
   await expect(page.getByLabel("Price, to")).toHaveValue("70");
 });
 
 test("a select is opened and chosen from by keyboard, but not what is disabled", async ({ page }) => {
-  await show(page, "forms-select--chosen");
+  await show(page, "molecules-select--chosen");
   await page.getByRole("combobox", { name: "Country" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("option", { name: "Portugal" })).toBeFocused();
@@ -78,7 +78,7 @@ test("a select is opened and chosen from by keyboard, but not what is disabled",
 });
 
 test("a value too long for its select ends in dots, and pushes nothing out", async ({ page }) => {
-  await show(page, "forms-select--chosen");
+  await show(page, "molecules-select--chosen");
   const box = page.getByRole("combobox", { name: "Country" });
   const was = await box.boundingBox();
   await box.locator(".select-value").evaluate((v) => void (v.textContent = "South Georgia and the South Sandwich Islands"));
@@ -89,7 +89,7 @@ test("a value too long for its select ends in dots, and pushes nothing out", asy
 });
 
 test("a combobox finds by typing, and takes what is chosen", async ({ page }) => {
-  await show(page, "forms-combobox--rest");
+  await show(page, "molecules-combobox--rest");
   const line = page.getByRole("combobox", { name: "City" });
   await line.click();
   await page.keyboard.type("lj");
@@ -100,7 +100,7 @@ test("a combobox finds by typing, and takes what is chosen", async ({ page }) =>
 });
 
 test("an autocomplete offers what goes with the letters, and leaves any other word as it is", async ({ page }) => {
-  await show(page, "forms-autocomplete--rest");
+  await show(page, "molecules-autocomplete--rest");
   const line = page.getByRole("combobox", { name: "Search" });
   await line.click();
   await page.keyboard.type("tide");
@@ -113,7 +113,7 @@ test("an autocomplete offers what goes with the letters, and leaves any other wo
 });
 
 test("a listbox is chosen from by keyboard, and shows where the keyboard is", async ({ page }) => {
-  await show(page, "forms-listbox--rest");
+  await show(page, "molecules-listbox--rest");
   await page.keyboard.press("Tab");
   await page.keyboard.press("ArrowDown");
   const slack = page.getByRole("option", { name: "Slack water" });
@@ -126,7 +126,7 @@ test("a listbox is chosen from by keyboard, and shows where the keyboard is", as
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 test("a dialog closes by Escape or a click beside it, and gives the focus back to its button", async ({ page }) => {
-  await show(page, "over-the-page-dialog--open");
+  await show(page, "organisms-dialog--open");
   const dialog = page.getByRole("dialog", { name: "Share this folder" });
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -138,7 +138,7 @@ test("a dialog closes by Escape or a click beside it, and gives the focus back t
 });
 
 test("an alert dialog waits for one of its buttons", async ({ page }) => {
-  await show(page, "over-the-page-alert-dialog--open");
+  await show(page, "organisms-alert-dialog--open");
   const asks = page.getByRole("alertdialog", { name: "Delete this invoice?" });
   await page.mouse.click(5, 5);
   await expect(asks).toBeVisible();
@@ -148,7 +148,7 @@ test("an alert dialog waits for one of its buttons", async ({ page }) => {
 });
 
 test("a drawer closes by its cross, and by a swipe to its side", async ({ page }) => {
-  await show(page, "over-the-page-drawer--open");
+  await show(page, "organisms-drawer--open");
   const drawer = page.getByRole("dialog", { name: "Filters" });
   await button(page, "Close").click();
   await expect(drawer).toHaveCount(0);
@@ -164,7 +164,7 @@ test("a drawer closes by its cross, and by a swipe to its side", async ({ page }
 });
 
 test("a popover opens beside its button, and Escape closes it", async ({ page }) => {
-  await show(page, "over-the-page-popover--open");
+  await show(page, "organisms-popover--open");
   const popover = page.getByRole("dialog", { name: "Size of the picture" });
   await expect(popover).toBeVisible();
   await page.keyboard.press("Escape");
@@ -179,7 +179,7 @@ test("what opens beside something opens at the side it is told to, and a tooltip
   /** At which side of another box it lies. */
   const sideOf = (it: Box, of: Box) => (it.bottom <= of.top + 0.5 ? "top" : it.left >= of.right - 0.5 ? "right" : it.top >= of.bottom - 0.5 ? "bottom" : it.right <= of.left + 0.5 ? "left" : "over it");
 
-  await show(page, "over-the-page-tooltip--sides");
+  await show(page, "atoms-tooltip--sides");
   for (const [side, back, name] of [["top", "bottom", "Top"], ["right", "left", "Right"], ["bottom", "top", "Bottom"], ["left", "right", "Left"]] as const) {
     await page.keyboard.press("Tab");
     const tooltip = page.locator(".tooltip", { hasText: side });
@@ -194,9 +194,9 @@ test("what opens beside something opens at the side it is told to, and a tooltip
   }
 
   for (const [story, opened, opener, side, edge] of [
-    ["over-the-page-popover--beside", ".popover", "button", "right", "top"],
-    ["over-the-page-preview-card--above", ".popover", "a", "top", "left"],
-    ["menus-menu--above", ".menu", "button", "top", "right"],
+    ["organisms-popover--beside", ".popover", "button", "right", "top"],
+    ["molecules-preview-card--above", ".popover", "a", "top", "left"],
+    ["molecules-menu--above", ".menu", "button", "top", "right"],
   ] as const) {
     await show(page, story);
     await page.waitForTimeout(300);
@@ -236,7 +236,7 @@ test("every word a part says by itself can be in another language", async ({ pag
 });
 
 test("a preview card shows for the pointer and for the keyboard, and its link stays a link", async ({ page }) => {
-  await show(page, "over-the-page-preview-card--closed");
+  await show(page, "molecules-preview-card--closed");
   const card = page.getByText("High and low water");
   await expect(card).toHaveCount(0);
   const link = page.getByRole("link", { name: "tide tables" });
@@ -251,7 +251,7 @@ test("a preview card shows for the pointer and for the keyboard, and its link st
 });
 
 test("a toast is shown from anywhere, does what its button says, and goes by its cross", async ({ page }) => {
-  await show(page, "over-the-page-toast--plain");
+  await show(page, "molecules-toast--plain");
   const toasts = page.locator(".toast");
   await expect(toasts).toHaveCount(1);
   await button(page, "Say it again").click();
@@ -267,7 +267,7 @@ test("a toast is shown from anywhere, does what its button says, and goes by its
 });
 
 test("a toast that says what went wrong is read out at once, and can be reached by keyboard", async ({ page }) => {
-  await show(page, "over-the-page-toast--error");
+  await show(page, "molecules-toast--error");
   await expect(page.getByRole("alert")).toContainText("Two invoices wait to be sent");
   await page.keyboard.press("F6");
   await page.keyboard.press("Tab");
@@ -278,12 +278,12 @@ test("a toast that says what went wrong is read out at once, and can be reached 
 });
 
 test("an icon button says what it does to who can't see its icon", async ({ page }) => {
-  await show(page, "actions-icon-button--rest");
+  await show(page, "atoms-icon-button--rest");
   await expect(button(page, "Close")).toBeVisible();
 });
 
 test("a context menu opens where the pointer is, and does what is chosen", async ({ page }) => {
-  await show(page, "menus-context-menu--closed");
+  await show(page, "molecules-context-menu--closed");
   const place = page.getByText("Right-click this note");
   const { x, y } = (await place.boundingBox())!;
   await page.mouse.click(x + 30, y + 10, { button: "right" });
@@ -297,7 +297,7 @@ test("a context menu opens where the pointer is, and does what is chosen", async
 });
 
 test("a menubar goes from menu to menu by the arrow keys, and Escape gives the focus back", async ({ page }) => {
-  await show(page, "menus-menubar--rest");
+  await show(page, "molecules-menubar--rest");
   const [file, edit] = ["File", "Edit"].map((name) => page.getByRole("menuitem", { name, exact: true }));
   await page.keyboard.press("Tab");
   await expect(file).toBeFocused();
@@ -311,7 +311,7 @@ test("a menubar goes from menu to menu by the arrow keys, and Escape gives the f
 });
 
 test("a navigation menu says which page this is, and opens a group of pages", async ({ page }) => {
-  await show(page, "menus-navigation-menu--rest");
+  await show(page, "organisms-navigation-menu--rest");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Prices" })).toHaveAttribute("aria-current", "page");
   const group = button(page, "Guides");
@@ -328,7 +328,7 @@ test("a navigation menu says which page this is, and opens a group of pages", as
 });
 
 test("an accordion opens one at a time, and the browser's own search finds what is closed", async ({ page }) => {
-  await show(page, "showing-accordion--rest");
+  await show(page, "organisms-accordion--rest");
   const [when, change] = ["When is an invoice late?", "Can I change one I’ve sent?"].map((name) => button(page, name));
   await expect(when).toHaveAttribute("aria-expanded", "true");
   await change.press("Enter");
@@ -338,7 +338,7 @@ test("an accordion opens one at a time, and the browser's own search finds what 
 });
 
 test("a collapsible opens and closes, and says so", async ({ page }) => {
-  await show(page, "showing-collapsible--closed");
+  await show(page, "organisms-collapsible--closed");
   const more = button(page, "More settings");
   const inside = page.getByLabel("Your reference");
   await expect(inside).toBeHidden();
@@ -352,7 +352,7 @@ test("a collapsible opens and closes, and says so", async ({ page }) => {
 test("a toggle stays on until it is pressed again, and a button whose menu is open doesn't look like one", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // A colour that is there at once, not on its way.
   const ground = () => page.locator(".button").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  await show(page, "actions-toggle--off");
+  await show(page, "atoms-toggle--off");
   const pin = button(page, "Pin");
   const off = await ground();
   await pin.press("Space");
@@ -360,12 +360,12 @@ test("a toggle stays on until it is pressed again, and a button whose menu is op
   expect(await ground()).not.toBe(off);
   await pin.press("Space");
   await expect(pin).toHaveAttribute("aria-pressed", "false");
-  await show(page, "menus-menu--open");
+  await show(page, "molecules-menu--open");
   expect(await ground()).toBe(off);
 });
 
 test("one of a toggle group is on at a time, and the arrow keys go along it", async ({ page }) => {
-  await show(page, "actions-toggle-group--rest");
+  await show(page, "molecules-toggle-group--rest");
   const [day, week, month] = ["Day", "Week", "Month"].map((name) => button(page, name));
   await week.focus();
   await page.keyboard.press("ArrowRight");
@@ -379,7 +379,7 @@ test("one of a toggle group is on at a time, and the arrow keys go along it", as
 });
 
 test("a toolbar is one stop for the keyboard, and the arrow keys reach all that is in it", async ({ page }) => {
-  await show(page, "actions-toolbar--rest");
+  await show(page, "organisms-toolbar--rest");
   const bar = page.getByRole("toolbar", { name: "Invoices" });
   await page.keyboard.press("Tab");
   const reached: (string | null | undefined)[] = [];
@@ -394,14 +394,14 @@ test("a toolbar is one stop for the keyboard, and the arrow keys reach all that 
 });
 
 test("an avatar says whose it is, by its picture and by its letters", async ({ page }) => {
-  await show(page, "showing-avatar--picture");
+  await show(page, "atoms-avatar--picture");
   await expect(page.getByRole("img", { name: "Ada Lovelace" })).toHaveJSProperty("tagName", "IMG");
-  await show(page, "showing-avatar--letters");
+  await show(page, "atoms-avatar--letters");
   await expect(page.getByRole("img", { name: "Ada Lovelace" })).toHaveText("AL");
 });
 
 test("a meter and progress are filled as far as they say", async ({ page }) => {
-  for (const [id, role, name, now] of [["showing-meter--rest", "meter", "Space used", 64], ["showing-progress--known", "progressbar", "Sending your invoices", 40]] as const) {
+  for (const [id, role, name, now] of [["molecules-meter--rest", "meter", "Space used", 64], ["molecules-progress--known", "progressbar", "Sending your invoices", 40]] as const) {
     await show(page, id);
     await expect(page.getByRole(role, { name })).toHaveAttribute("aria-valuenow", String(now));
     const share = await page.locator(".amount-filled").evaluate((el) => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width);
@@ -410,7 +410,7 @@ test("a meter and progress are filled as far as they say", async ({ page }) => {
 });
 
 test("progress that nobody knows goes back and forth, and stands in the middle for less motion", async ({ page }) => {
-  await show(page, "showing-progress--unknown");
+  await show(page, "molecules-progress--unknown");
   await expect(page.getByRole("progressbar", { name: "Sending your invoices" })).not.toHaveAttribute("aria-valuenow");
   const where = () => page.locator(".progress-filled").evaluate((el) => {
     const [piece, line] = [el, el.parentElement!].map((e) => e.getBoundingClientRect());
@@ -425,7 +425,7 @@ test("progress that nobody knows goes back and forth, and stands in the middle f
 });
 
 test("a scroll area is scrolled by keyboard, and its bar goes with it", async ({ page }) => {
-  await show(page, "showing-scroll-area--rest");
+  await show(page, "organisms-scroll-area--rest");
   const bar = async () => (await page.locator(".scroll-area-thumb").boundingBox())!.y;
   const before = await bar();
   await page.keyboard.press("Tab");
@@ -436,7 +436,7 @@ test("a scroll area is scrolled by keyboard, and its bar goes with it", async ({
 
 test("a separator says which way it lies", async ({ page }) => {
   for (const way of ["horizontal", "vertical"]) {
-    await show(page, `showing-separator--${way}`);
+    await show(page, `atoms-separator--${way}`);
     await expect(page.getByRole("separator").first()).toHaveAttribute("aria-orientation", way);
   }
 });

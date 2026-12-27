@@ -1,6 +1,6 @@
 import { Checkbox, CheckboxGroup } from "../src/checkbox/Checkbox";
 
-export default { title: "Forms/Checkbox", parameters: { width: "17.5rem" } };
+export default { title: "Atoms/Checkbox", parameters: { width: "17.5rem" } };
 export const Off = () => <Checkbox label="Send me the news" />;
 export const On = () => <Checkbox label="Send me the news" defaultChecked />;
 export const Some = () => <Checkbox label="Send me the news" indeterminate />;

@@ -5,7 +5,7 @@ import { Select } from "../src/select/Select";
 
 const options: Option[] = [{ value: "gr", label: "Greece" }, { value: "pt", label: "Portugal" }, { value: "is", label: "Iceland" }, { value: "no", label: "Norway", disabled: true }];
 
-export default { title: "Forms/Select", parameters: { width: "17.5rem" } };
+export default { title: "Molecules/Select", parameters: { width: "17.5rem" } };
 export const Rest = () => <Select label="Country" options={options} />;
 export const Chosen = () => <Select label="Country" options={options} defaultValue="pt" />;
 export const Invalid = () => <Field error="We don’t deliver there yet."><Select label="Country" options={options} defaultValue="pt" /></Field>;

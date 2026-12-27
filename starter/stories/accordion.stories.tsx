@@ -8,6 +8,6 @@ const Questions = ({ disabled }: { disabled?: boolean }) => (
   </Accordion>
 );
 
-export default { title: "Showing/Accordion", parameters: { width: "25rem" } };
+export default { title: "Organisms/Accordion", parameters: { width: "25rem" } };
 export const Rest = () => <Questions />;
 export const Disabled = () => <Questions disabled />;

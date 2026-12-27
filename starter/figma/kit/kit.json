@@ -2,7 +2,7 @@
  "format": 3,
  "project": "starter",
  "version": "0.1.0",
- "commit": "e9a92207d0",
+ "commit": "9820f84f94",
  "themes": [
   "Light",
   "Dark"
@@ -1135,7 +1135,7 @@
    "name": "Button",
    "level": "Atoms",
    "about": "Does something. Primary is for the one thing a page is for.",
-   "story": "actions-button--primary",
+   "story": "atoms-button--primary",
    "props": [
     {
      "name": "Label",
@@ -3863,7 +3863,7 @@
    "name": "Icon button",
    "level": "Atoms",
    "about": "A small button that shows an icon only. The ones in fields, drawers and toasts are this one.",
-   "story": "actions-icon-button--rest",
+   "story": "atoms-icon-button--rest",
    "props": [
     {
      "name": "Icon",
@@ -4727,7 +4727,7 @@
    "name": "Toggle",
    "level": "Atoms",
    "about": "A button that stays pressed until it is pressed again.",
-   "story": "actions-toggle--off",
+   "story": "atoms-toggle--off",
    "props": [
     {
      "name": "Label",
@@ -6591,7 +6591,7 @@
    "name": "Toggle group",
    "level": "Molecules",
    "about": "Toggles that belong together: one of them at a time, or several.",
-   "story": "actions-toggle-group--rest",
+   "story": "molecules-toggle-group--rest",
    "props": [
     {
      "name": "Toggles",
@@ -6809,7 +6809,7 @@
    "name": "Toolbar",
    "level": "Organisms",
    "about": "What can be done with something, in one row.",
-   "story": "actions-toolbar--rest",
+   "story": "organisms-toolbar--rest",
    "props": [
     {
      "name": "Items",
@@ -7320,7 +7320,7 @@
    "name": "Input",
    "level": "Atoms",
    "about": "A line to write in. A field round it gives it a name.",
-   "story": "forms-input--rest",
+   "story": "atoms-input--rest",
    "props": [
     {
      "name": "Words",
@@ -8186,9 +8186,9 @@
   {
    "key": "password-field",
    "name": "Password field",
-   "level": "Atoms",
+   "level": "Molecules",
    "about": "A line for a password, with a button that shows it.",
-   "story": "forms-password-field--hidden",
+   "story": "molecules-password-field--hidden",
    "props": [],
    "variants": [
     {
@@ -10764,9 +10764,9 @@
   {
    "key": "number-field",
    "name": "Number field",
-   "level": "Atoms",
+   "level": "Molecules",
    "about": "A number, with a button for one less and one for one more.",
-   "story": "forms-number-field--rest",
+   "story": "molecules-number-field--rest",
    "props": [
     {
      "name": "Words",
@@ -12602,7 +12602,7 @@
    "name": "OTP digit",
    "level": "Atoms",
    "about": "One box of a code.",
-   "story": "forms-otp-field--rest",
+   "story": "molecules-otp-field--rest",
    "props": [
     {
      "name": "Digit",
@@ -13406,7 +13406,7 @@
    "name": "OTP field",
    "level": "Molecules",
    "about": "A code that was sent to someone, a box for each digit.",
-   "story": "forms-otp-field--rest",
+   "story": "molecules-otp-field--rest",
    "props": [
     {
      "name": "Digits",
@@ -14268,9 +14268,9 @@
   {
    "key": "combobox",
    "name": "Combobox",
-   "level": "Atoms",
+   "level": "Molecules",
    "about": "One of many, found by typing. It opens the same list as a select.",
-   "story": "forms-combobox--chosen",
+   "story": "molecules-combobox--chosen",
    "props": [
     {
      "name": "Words",
@@ -15568,9 +15568,9 @@
   {
    "key": "autocomplete",
    "name": "Autocomplete",
-   "level": "Atoms",
+   "level": "Molecules",
    "about": "A line to write anything in, with words that finish it. It opens the same list as a select.",
-   "story": "forms-autocomplete--rest",
+   "story": "molecules-autocomplete--rest",
    "props": [
     {
      "name": "Words",
@@ -16758,7 +16758,7 @@
    "name": "Field",
    "level": "Molecules",
    "about": "A name, help and what is wrong, round any one control.",
-   "story": "forms-field--rest",
+   "story": "molecules-field--rest",
    "props": [
     {
      "name": "Label",
@@ -17597,7 +17597,7 @@
    "name": "Checkbox",
    "level": "Atoms",
    "about": "Yes or no, or some of what is under it.",
-   "story": "forms-checkbox--off",
+   "story": "atoms-checkbox--off",
    "props": [
     {
      "name": "Label",
@@ -20511,7 +20511,7 @@
    "name": "Checkbox group",
    "level": "Molecules",
    "about": "A few to tick.",
-   "story": "forms-checkbox--group",
+   "story": "atoms-checkbox--group",
    "props": [
     {
      "name": "Label",
@@ -20790,7 +20790,7 @@
    "name": "Radio",
    "level": "Atoms",
    "about": "One of a few.",
-   "story": "forms-radio--off",
+   "story": "atoms-radio--off",
    "props": [
     {
      "name": "Label",
@@ -22734,7 +22734,7 @@
    "name": "Radio group",
    "level": "Molecules",
    "about": "A few to choose one from.",
-   "story": "forms-radio--group",
+   "story": "atoms-radio--group",
    "props": [
     {
      "name": "Label",
@@ -23013,7 +23013,7 @@
    "name": "Switch",
    "level": "Atoms",
    "about": "On or off, at once.",
-   "story": "forms-switch--off",
+   "story": "atoms-switch--off",
    "props": [
     {
      "name": "Label",
@@ -25179,7 +25179,7 @@
    "name": "Slider",
    "level": "Molecules",
    "about": "A number to feel out rather than to type.",
-   "story": "forms-slider--one",
+   "story": "molecules-slider--one",
    "props": [
     {
      "name": "Label",
@@ -26830,7 +26830,7 @@
    "name": "Range slider",
    "level": "Molecules",
    "about": "A slider with two ends: from and to.",
-   "story": "forms-slider--two",
+   "story": "molecules-slider--two",
    "props": [
     {
      "name": "Label",
@@ -28877,7 +28877,7 @@
    "name": "Option",
    "level": "Atoms",
    "about": "One line of the list that a select, a combobox and an autocomplete open, and of a listbox.",
-   "story": "forms-select--open",
+   "story": "molecules-select--open",
    "props": [
     {
      "name": "Label",
@@ -30329,7 +30329,7 @@
    "name": "Options",
    "level": "Molecules",
    "about": "The list that a select, a combobox and an autocomplete open.",
-   "story": "forms-select--open",
+   "story": "molecules-select--open",
    "props": [
     {
      "name": "Options",
@@ -30757,7 +30757,7 @@
    "name": "Select",
    "level": "Molecules",
    "about": "One of many. Its list opens under it.",
-   "story": "forms-select--chosen",
+   "story": "molecules-select--chosen",
    "props": [
     {
      "name": "Label",
@@ -33104,7 +33104,7 @@
    "name": "Listbox",
    "level": "Molecules",
    "about": "A list to choose from that stays open.",
-   "story": "forms-listbox--rest",
+   "story": "molecules-listbox--rest",
    "props": [
     {
      "name": "Label",
@@ -33995,7 +33995,7 @@
    "name": "Fieldset",
    "level": "Organisms",
    "about": "Fields that belong together, under one name.",
-   "story": "forms-fieldset--rest",
+   "story": "organisms-fieldset--rest",
    "props": [
     {
      "name": "Legend",
@@ -34365,7 +34365,7 @@
    "name": "Form",
    "level": "Organisms",
    "about": "Fields, and the button that sends them.",
-   "story": "forms-form--rest",
+   "story": "organisms-form--rest",
    "props": [
     {
      "name": "Fields",
@@ -34710,7 +34710,7 @@
    "name": "Tab",
    "level": "Atoms",
    "about": "One of the names above a panel.",
-   "story": "menus-tabs--rest",
+   "story": "molecules-tabs--rest",
    "props": [
     {
      "name": "Label",
@@ -35838,7 +35838,7 @@
    "name": "Tabs",
    "level": "Molecules",
    "about": "A few panels in one place.",
-   "story": "menus-tabs--rest",
+   "story": "molecules-tabs--rest",
    "props": [
     {
      "name": "Tabs",
@@ -36165,7 +36165,7 @@
    "name": "Menu item",
    "level": "Atoms",
    "about": "One thing a menu does.",
-   "story": "menus-menu--open",
+   "story": "molecules-menu--open",
    "props": [
     {
      "name": "Label",
@@ -36814,7 +36814,7 @@
    "name": "Menu",
    "level": "Molecules",
    "about": "What a button opens.",
-   "story": "menus-menu--open",
+   "story": "molecules-menu--open",
    "props": [
     {
      "name": "Items",
@@ -37268,7 +37268,7 @@
    "name": "Menubar item",
    "level": "Atoms",
    "about": "The name of a menu in a menubar. Under it opens a Menu, as it does under a right click.",
-   "story": "menus-menubar--rest",
+   "story": "molecules-menubar--rest",
    "props": [
     {
      "name": "Label",
@@ -37996,7 +37996,7 @@
    "name": "Menubar",
    "level": "Molecules",
    "about": "The menus of a whole tool, side by side.",
-   "story": "menus-menubar--rest",
+   "story": "molecules-menubar--rest",
    "props": [
     {
      "name": "Items",
@@ -38296,7 +38296,7 @@
    "name": "Navigation link",
    "level": "Atoms",
    "about": "A page, in the bar of a site. Active is the one that is open.",
-   "story": "menus-navigation-menu--rest",
+   "story": "organisms-navigation-menu--rest",
    "props": [
     {
      "name": "Label",
@@ -39472,7 +39472,7 @@
    "name": "Navigation group",
    "level": "Atoms",
    "about": "A few pages under one name, in the bar of a site. Under it opens a Navigation panel.",
-   "story": "menus-navigation-menu--rest",
+   "story": "organisms-navigation-menu--rest",
    "props": [
     {
      "name": "Label",
@@ -40248,7 +40248,7 @@
    "name": "Navigation menu",
    "level": "Organisms",
    "about": "The pages of a site, in a bar.",
-   "story": "menus-navigation-menu--rest",
+   "story": "organisms-navigation-menu--rest",
    "props": [
     {
      "name": "Pages",
@@ -40465,7 +40465,7 @@
    "name": "Navigation page",
    "level": "Molecules",
    "about": "A page in a Navigation panel, with a few words about it.",
-   "story": "menus-navigation-menu--open",
+   "story": "organisms-navigation-menu--open",
    "props": [
     {
      "name": "Title",
@@ -41210,7 +41210,7 @@
    "name": "Navigation panel",
    "level": "Organisms",
    "about": "The pages under a Navigation group.",
-   "story": "menus-navigation-menu--open",
+   "story": "organisms-navigation-menu--open",
    "props": [
     {
      "name": "Pages",
@@ -41600,7 +41600,7 @@
    "name": "Dialog",
    "level": "Organisms",
    "about": "A window over the page, for one thing to do before going on.",
-   "story": "over-the-page-dialog--open",
+   "story": "organisms-dialog--open",
    "props": [
     {
      "name": "Title",
@@ -42248,7 +42248,7 @@
    "name": "Alert dialog",
    "level": "Organisms",
    "about": "Asks before something that can't be taken back. Only its buttons close it.",
-   "story": "over-the-page-alert-dialog--open",
+   "story": "organisms-alert-dialog--open",
    "props": [
     {
      "name": "Title",
@@ -42734,7 +42734,7 @@
    "name": "Drawer",
    "level": "Organisms",
    "about": "A panel from the side of the page, as tall as that.",
-   "story": "over-the-page-drawer--open",
+   "story": "organisms-drawer--open",
    "props": [
     {
      "name": "Title",
@@ -43503,7 +43503,7 @@
    "name": "Popover",
    "level": "Organisms",
    "about": "A few things to set or to read, beside the button that opens them.",
-   "story": "over-the-page-popover--open",
+   "story": "organisms-popover--open",
    "props": [
     {
      "name": "Title",
@@ -44015,7 +44015,7 @@
    "name": "Preview card",
    "level": "Molecules",
    "about": "Shows where a link goes, before anyone follows it.",
-   "story": "over-the-page-preview-card--open",
+   "story": "molecules-preview-card--open",
    "props": [
     {
      "name": "Picture",
@@ -44585,7 +44585,7 @@
    "name": "Toast",
    "level": "Molecules",
    "about": "Says that something happened, and goes by itself. In red it says what went wrong.",
-   "story": "over-the-page-toast--plain",
+   "story": "molecules-toast--plain",
    "props": [
     {
      "name": "Title",
@@ -45670,7 +45670,7 @@
    "name": "Tooltip",
    "level": "Atoms",
    "about": "Says what a control does.",
-   "story": "over-the-page-tooltip--open",
+   "story": "atoms-tooltip--open",
    "props": [
     {
      "name": "Text",
@@ -45930,7 +45930,7 @@
    "name": "Accordion item",
    "level": "Molecules",
    "about": "A question, and its answer under it.",
-   "story": "showing-accordion--rest",
+   "story": "organisms-accordion--rest",
    "props": [
     {
      "name": "Title",
@@ -49863,7 +49863,7 @@
    "name": "Accordion",
    "level": "Organisms",
    "about": "Questions with their answers under them.",
-   "story": "showing-accordion--rest",
+   "story": "organisms-accordion--rest",
    "props": [
     {
      "name": "Items",
@@ -50117,7 +50117,7 @@
    "name": "Collapsible",
    "level": "Organisms",
    "about": "What most people don't need, behind one line.",
-   "story": "showing-collapsible--open",
+   "story": "organisms-collapsible--open",
    "props": [
     {
      "name": "Label",
@@ -54290,7 +54290,7 @@
    "name": "Avatar",
    "level": "Atoms",
    "about": "Someone's letters. For their picture, fill the circle with it and empty the letters.",
-   "story": "showing-avatar--letters",
+   "story": "atoms-avatar--letters",
    "props": [
     {
      "name": "Letters",
@@ -54462,7 +54462,7 @@
    "name": "Meter",
    "level": "Molecules",
    "about": "How much of something is taken: space, places, a budget.",
-   "story": "showing-meter--rest",
+   "story": "molecules-meter--rest",
    "props": [
     {
      "name": "Label",
@@ -54825,7 +54825,7 @@
    "name": "Progress",
    "level": "Molecules",
    "about": "How far something has come that takes a while.",
-   "story": "showing-progress--known",
+   "story": "molecules-progress--known",
    "props": [
     {
      "name": "Label",
@@ -55196,7 +55196,7 @@
    "name": "Scroll area",
    "level": "Organisms",
    "about": "A box that holds more than it shows.",
-   "story": "showing-scroll-area--rest",
+   "story": "organisms-scroll-area--rest",
    "props": [
     {
      "name": "Content",
@@ -56416,7 +56416,7 @@
    "name": "Separator",
    "level": "Atoms",
    "about": "A thin line between things.",
-   "story": "showing-separator--horizontal",
+   "story": "atoms-separator--horizontal",
    "props": [],
    "variants": [
     {

@@ -9,6 +9,6 @@ const Views = ({ disabled }: { disabled?: boolean }) => (
   </ToggleGroup>
 );
 
-export default { title: "Actions/Toggle group" };
+export default { title: "Molecules/Toggle group" };
 export const Rest = () => <Views />;
 export const Disabled = () => <Views disabled />;

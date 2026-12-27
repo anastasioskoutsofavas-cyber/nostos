@@ -5,7 +5,7 @@ import { Form } from "../src/form/Form";
 
 const stay = (e: React.FormEvent) => e.preventDefault();
 
-export default { title: "Forms/Form", parameters: { width: "17.5rem" } };
+export default { title: "Organisms/Form", parameters: { width: "17.5rem" } };
 export const Rest = () => (
   <Form onSubmit={stay}>
     <Field label="Name" name="name" help="As it should appear on the invoice."><Input required placeholder="Ada Lovelace" /></Field>

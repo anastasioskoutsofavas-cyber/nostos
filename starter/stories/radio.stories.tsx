@@ -1,6 +1,6 @@
 import { Radio, RadioGroup } from "../src/radio/Radio";
 
-export default { title: "Forms/Radio", parameters: { width: "17.5rem" } };
+export default { title: "Atoms/Radio", parameters: { width: "17.5rem" } };
 export const Off = () => <RadioGroup label="Delivery"><Radio value="post" label="By post" /></RadioGroup>;
 export const On = () => <RadioGroup label="Delivery" defaultValue="post"><Radio value="post" label="By post" /></RadioGroup>;
 export const OffDisabled = () => <RadioGroup label="Delivery"><Radio value="post" label="By post" disabled /></RadioGroup>;

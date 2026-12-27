@@ -18,6 +18,6 @@ const Bar = ({ open = false }) => (
   </Menubar>
 );
 
-export default { title: "Menus/Menubar" };
+export default { title: "Molecules/Menubar" };
 export const Rest = () => <Bar />;
 export const Open = () => <Bar open />;

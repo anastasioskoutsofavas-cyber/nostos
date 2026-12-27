@@ -27,7 +27,7 @@ test("every element of Base UI is here, and every part on the first page", () =>
 test("it opens on the page that shows every part, and the groups come as the README names them", () => {
   expect(stories[0]).toBe("start--all-together");
   const named = [...read("README.md").matchAll(/^- \*\*(.+):\*\* /gm)].map(([, group]) => group.toLowerCase().replaceAll(" ", "-"));
-  expect(named.length).toBeGreaterThan(3);
+  expect(named).toEqual(["atoms", "molecules", "organisms"]);
   const groups = [...new Set(stories.map((id) => ["start", ...named].find((g) => id.startsWith(`${g}-`)) ?? id))];
   expect(groups).toEqual(["start", ...named]);
 });
@@ -43,7 +43,7 @@ test("the first page has the whole height, and the others their controls under t
     await expect(page.locator("iframe#storybook-preview-iframe").contentFrame().locator("#storybook-root > *").first()).toBeVisible();
     return page.locator("#storybook-panel-root");
   };
-  await expect(await shown(stories.find((id) => id.startsWith("actions-button--"))!)).toBeVisible();
+  await expect(await shown(stories.find((id) => id.startsWith("atoms-button--"))!)).toBeVisible();
   for (const id of stories.filter((id) => id.startsWith("start--"))) await expect(await shown(id)).toBeHidden();
 });
 
@@ -58,7 +58,7 @@ for (const theme of ["light", "dark"]) {
       // Base UI's own guards round what is open: hidden, and able to take the focus so that they can send it on at once.
       const check = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude("[data-base-ui-focus-guard]");
       // An alert reads an urgent toast out, which is hidden itself until the keyboard comes to it. works.spec.ts sees to that.
-      if (id === "over-the-page-toast--error") check.disableRules("aria-hidden-focus");
+      if (id === "molecules-toast--error") check.disableRules("aria-hidden-focus");
       const { violations } = await check.analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.any[0]?.message ?? n.all[0]?.message ?? v.help})`).join("; ")}`)).toEqual([]);
       expect(wrong).toEqual([]);

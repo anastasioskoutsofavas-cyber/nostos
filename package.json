@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p . && tsc -p plugin && tsc -p plugin/test && tsc -p test && npm run typecheck --prefix starter",
+    "typecheck": "tsc -p . && tsc -p plugin && tsc -p plugin/test && tsc -p test && npm run typecheck --prefix starter && tsc -p website",
     "test": "vitest run",
     "test:browser": "playwright test",
     "build": "npm run build:plugin && npm run build-storybook --prefix starter",
     "build:plugin": "vite build --config plugin/vite.config.ts",
+    "build:website": "node website/build.ts",
+    "website": "node website/serve.ts",
     "release": "node scripts/release.mjs release"
   },
   "devDependencies": {

@@ -15,7 +15,7 @@ const render = () => (
   </ContextMenu>
 );
 
-export default { title: "Menus/Context menu" };
+export default { title: "Molecules/Context menu" };
 export const Closed = { render };
 export const Open = {
   render,

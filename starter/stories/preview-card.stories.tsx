@@ -10,7 +10,7 @@ const Tides = (props: Partial<PreviewCardProps>) => (
   <div>The <PreviewCard link={<a href="#tide-tables">tide tables</a>} title="Tide tables" text="High and low water for forty harbours, every day of the year." {...props}><Tide /></PreviewCard> are made each spring.</div>
 );
 
-export default { title: "Over the page/Preview card" };
+export default { title: "Molecules/Preview card" };
 export const Open = () => <Tides defaultOpen />;
 export const Above = () => <Tides side="top" align="start" defaultOpen />;
 export const Closed = () => <Tides />;

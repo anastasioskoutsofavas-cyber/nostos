@@ -4,7 +4,7 @@ import { Combobox } from "../src/combobox/Combobox";
 
 const cities: Option[] = [{ value: "ath", label: "Athens" }, { value: "lis", label: "Lisbon" }, { value: "lju", label: "Ljubljana" }, { value: "rey", label: "Reykjavík" }];
 
-export default { title: "Forms/Combobox", parameters: { width: "17.5rem" } };
+export default { title: "Molecules/Combobox", parameters: { width: "17.5rem" } };
 export const Rest = () => <Field label="City"><Combobox options={cities} /></Field>;
 export const Chosen = () => <Field label="City"><Combobox options={cities} defaultValue={cities[1]} /></Field>;
 export const Invalid = () => <Field label="City" error="There is no ferry from there."><Combobox options={cities} defaultValue={cities[1]} /></Field>;

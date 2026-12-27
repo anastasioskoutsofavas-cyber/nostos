@@ -1,6 +1,6 @@
 import { Separator } from "../src/separator/Separator";
 
-export default { title: "Showing/Separator", parameters: { width: "17.5rem" } };
+export default { title: "Atoms/Separator", parameters: { width: "17.5rem" } };
 export const Horizontal = () => (
   <div style={{ display: "grid", gap: "var(--space-3)" }}>
     <span>Three invoices to send</span>
