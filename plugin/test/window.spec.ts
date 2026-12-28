@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { BASE, ORIGIN, STARTER } from "../../website/address.ts";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const KIT = here("./example");
@@ -29,6 +30,25 @@ test("a folder is asked for, and one without a kit is said to have none", async 
   await page.getByLabel("Choose the kit's folder").setInputFiles(here("../src"));
   await expect(page.getByRole("status")).toContainText("kit.json");
   await expect(page.getByRole("button", { name: "Draw" })).toBeDisabled();
+});
+
+test("someone without a kit is told where to get one, until they have chosen theirs", async ({ page }) => {
+  const help = page.getByRole("region", { name: "No kit yet?" });
+  // The window as it opens: no kit is chosen yet.
+  await page.reload();
+  await expect(help).toBeVisible();
+  // A window in Figma can't go to a page itself: each opens in the browser. They are the addresses the website has.
+  for (const [name, to] of [["Download the starter", STARTER], ["How it works", `${ORIGIN}${BASE}`]]) {
+    await expect(help.getByRole("link", { name })).toHaveAttribute("href", to);
+    await expect(help.getByRole("link", { name })).toHaveAttribute("target", "_blank");
+  }
+  expect(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight])).toEqual([true, true]);
+  // The wrong folder is no reason to take the help away.
+  await page.getByLabel("Choose the kit's folder").setInputFiles(here("../src"));
+  await expect(page.getByRole("status")).toContainText("There is no kit.json");
+  await expect(help).toBeVisible();
+  await page.getByLabel("Choose the kit's folder").setInputFiles(KIT);
+  await expect(help).toBeHidden();
 });
 
 test("the plan is read before Draw can be pressed, and what is gone gives nothing to draw", async ({ page }) => {

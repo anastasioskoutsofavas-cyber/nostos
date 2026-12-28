@@ -4,7 +4,7 @@ It draws a design system in Figma from a kit: real variables, text styles, compo
 
 ## What it needs
 
-- A kit: a folder with `kit.json` and `pictures`
+- A kit: a folder with `kit.json` and `pictures`. The starter has one ready to draw, in `figma/kit`: it is [`nostos-starter.zip`](https://github.com/anastasioskoutsofavas-cyber/nostos/releases/latest/download/nostos-starter.zip)
 - A free Figma account and the Figma desktop app
 - The fonts your design system uses. If Figma can't find one, the plugin says which and draws nothing, rather than use another
 

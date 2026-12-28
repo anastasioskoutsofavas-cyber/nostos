@@ -19,6 +19,10 @@
   #list { flex: 1; overflow: auto; padding: 0; list-style: none; border-top: 1px solid var(--figma-color-border); }
   #list li { padding: 6px 0; border-bottom: 1px solid var(--figma-color-border); overflow-wrap: anywhere; }
   .hand { font-weight: 600; }
+  #start { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--figma-color-border); padding-top: 12px; }
+  #start p { text-wrap: pretty; }
+  a { color: var(--figma-color-text-brand); }
+  a:focus-visible { outline: 2px solid var(--figma-color-border-selected); outline-offset: 2px; }
   .away { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
   #compare { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--figma-color-border); padding-top: 12px; }
@@ -48,7 +52,12 @@
   <button id="yes">Yes, put them back</button>
   <button id="no">No, keep mine</button>
 </div>
-<ul id="list" tabindex="0" aria-label="What was found"></ul>
+<section id="start" aria-labelledby="new">
+  <h2 id="new">No kit yet?</h2>
+  <p>Try one that is ready. <a href="https://github.com/anastasioskoutsofavas-cyber/nostos/releases/latest/download/nostos-starter.zip" target="_blank" rel="noreferrer">Download the starter</a>, with every element of Base UI, and unpack it. In a new, empty design file, choose its folder figma/kit and press Draw.</p>
+  <p>A kit of your own design system is made from its code, by a skill for Claude Code or another agent. <a href="https://tasos.outboxed.net/nostos/" target="_blank" rel="noreferrer">How it works</a></p>
+</section>
+<ul id="list" tabindex="0" aria-label="What was found" hidden></ul>
 <section id="compare" aria-label="Each part beside its picture from the code" hidden>
   <div class="row">
     <button id="back">Back</button>
@@ -74,7 +83,7 @@
   /** What is under the buttons: the list, with the ones for what someone changed over it or not, or Compare. */
   const show = (what = "") => {
     at("compare").hidden = what !== "compare";
-    at("list").hidden = what === "compare";
+    at("list").hidden = what === "compare" || !at("start").hidden;
     for (const id of ["hand", "sure"]) at(id).hidden = what !== id;
   };
   /** Lines for the list, each with whether it stands out. */
@@ -115,6 +124,8 @@
     const depth = (f) => f.webkitRelativePath.split("/").length;
     const kit = files.filter((f) => f.name === "kit.json").sort((a, b) => depth(a) - depth(b))[0];
     if (!kit) return say("There is no kit.json in this folder. Choose the folder that the skill wrote.", true);
+    at("start").hidden = true;
+    list([]);
     const folder = kit.webkitRelativePath.slice(0, -"kit.json".length);
     pictures = new Map(files.filter((f) => f.webkitRelativePath.startsWith(folder)).map((f) => [f.webkitRelativePath.slice(folder.length), f]));
     say("Reading the kit");
