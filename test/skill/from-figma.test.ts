@@ -240,6 +240,9 @@ Nothing is written yet. Show the person these lines. Once they say yes, write th
   test("a colour that is another in each theme is one token with two values, and a project with one theme is asked for one", () => {
     expect(said(list([change([SUN], null, RED), change([MOON], null, BLACK)]))).toContain('\n- "sun" as --sun: #ff0000 in the light theme\n- "sun" as --sun: #000000 in the dark theme\n');
     const k = inLight(kit());
+    // Three numbers alone are no colour where they are used as one.
+    const bare = { ...k, variables: k.variables.map((v) => (v.type === "COLOR" ? { ...v, code: "0 0% 100%" } : v)) };
+    expect(said(list([change([SUN], null, RED)]), bare)).toContain('\n- "sun" as --sun: 0 100% 50%, a colour only inside hsl()\n');
     expect(said(list([change([SUN], null, RED)]), k)).toContain('\n- "sun" as --sun: #ff0000\n\n');
   });
 

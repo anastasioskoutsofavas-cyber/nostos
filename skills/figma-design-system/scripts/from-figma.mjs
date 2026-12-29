@@ -112,12 +112,12 @@ const leftOf = (list, kit, { left }) => {
 /** The tokens someone made, each with how the code could write it, and what it doesn't say. @param {Kit} kit @param {Plan} plan */
 const newOnes = (kit, { made }) => {
   const { name, value, where } = wordsOf([kit]);
-  return made.map(({ keys, now, css, text, beside }) => {
+  return made.map(({ keys, now, css, text, inside, beside }) => {
     const on = where(keys);
     const other = { " in the light theme": "dark", " in the dark theme": "light" }[on];
     const is = `is ${value(now)} in Figma`;
     const asks = [...(css ? [] : ["Ask what to call it"]), ...(other && made.every((m) => m.keys === keys || name(m.keys) !== name(keys)) ? [`Ask what it is in the ${other} theme`] : [])];
-    return [`${name(keys)} ${css ? `as ${css}${text ? `: ${text}` : `, which ${is}`}` : is}${on}${beside && css ? `, beside ${beside}` : ""}`, ...asks].join(". ");
+    return [`${name(keys)} ${css ? `as ${css}${text ? `: ${text}${inside ? `, a colour only inside ${inside}` : ""}` : `, which ${is}`}` : is}${on}${beside && css ? `, beside ${beside}` : ""}`, ...asks].join(". ");
   });
 };
 /**

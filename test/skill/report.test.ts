@@ -124,6 +124,18 @@ test("a folder with other work in it is refused, by name, and nothing in it is t
   expect(() => roomFor(folder)).toThrow(/other files/);
 });
 
+// Two branches, each with a kit: git leaves its marks in the file, and a hand that takes them out can take too much.
+test("a kit that a merge left damaged says so, with the way on, and not that the folder is another's", () => {
+  write(folder, made("a"));
+  const whole = readFileSync(join(folder, "kit.json"), "utf8");
+  for (const torn of [`<<<<<<< HEAD\n${whole}=======\n${whole}>>>>>>> card\n`, whole.slice(0, 40), JSON.stringify({ ...JSON.parse(whole), components: undefined })]) {
+    writeFileSync(join(folder, "kit.json"), torn);
+    expect(() => roomFor(folder)).toThrow(/kit\.json.* is damaged.*git.*delete it.*make the kit again.*Nothing was written/s);
+    expect(() => write(folder, made("b"))).toThrow(/is damaged/);
+    expect(readFileSync(join(folder, "kit.json"), "utf8")).toBe(torn);
+  }
+});
+
 test("what a person put beside a kit, or among its pictures, stays", () => {
   write(folder, made("a"));
   writeFileSync(join(folder, "pictures", "holiday.png"), "mine");

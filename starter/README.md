@@ -50,7 +50,7 @@ It says each change in the code's own names, and where it would go, and asks. No
 ## From the code to Figma
 
 1. Change `src/tokens.css`, or a part, and commit it.
-2. `npm run build-storybook`, then `npm run kit`. It takes a minute or two. Commit `figma/kit` too: whoever draws it then needs nothing but this folder.
+2. `npm run build-storybook`, then `npm run kit`. It takes a minute or two. Commit `figma/kit` too: whoever draws it then needs nothing but this folder. In a team, do this on your main branch only: git can't merge two kits that were made on two branches.
 3. In the same Figma file, run the plugin, choose `figma/kit` again, and press Draw. It takes about a minute. What you changed in Figma stays as you made it.
 
 The three times are variables in Figma too, to read and to change there. The curve they follow, `--ease`, is four numbers, and a variable holds one: it stays in the code.

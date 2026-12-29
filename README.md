@@ -42,14 +42,14 @@ Now change something in Figma, such as the variable `accent` in Colour light, an
 2. Open the folder with Claude Code, or another agent that reads skills, and paste it.
 3. It says what would change, and where, and asks. After your yes, one line in `src/tokens.css` is another, and you see each part it changed before and after.
 
-It works the other way too: change the code, ask the agent to make the kit again, and draw it in the same file. What you changed in Figma stays as you made it. Commit the kit with your code, and whoever draws it needs nothing but the folder.
+It works the other way too: change the code, ask the agent to make the kit again, and draw it in the same file. What you changed in Figma stays as you made it. Commit the kit with your code, and whoever draws it needs nothing but the folder. In a team, make it on your main branch only: git can't merge two that were made on two branches.
 
 ## Bring your own
 
 You need React components in a Storybook, with their colours and sizes as CSS variables, in a git repository. One theme is enough. Your parts are measured in a browser, which comes with Playwright: if your project doesn't have it, your agent asks before it installs it.
 
 1. Put the skill in your project: `npx skills add anastasioskoutsofavas-cyber/nostos`, or unpack `figma-design-system.zip` into `.claude/skills`. That installer isn't ours: it sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
-2. Ask your agent: "Draw my design system in Figma." It finds your tokens and your examples, says what it thinks each part is made of, and asks. A look that your Storybook doesn't show yet needs an example, and it writes that too.
+2. Ask your agent: "Draw my design system in Figma." It finds your tokens and your examples, says what it thinks each part is made of, and asks. A look that your Storybook doesn't show yet needs an example. It writes that too, and names every file it wrote.
 3. Draw it with the plugin, from `nostos-plugin.zip`: choose the folder `figma/kit` that the agent made. Commit that folder with your code.
 
 ## What it can't do yet

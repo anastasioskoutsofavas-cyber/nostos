@@ -19,13 +19,15 @@ Every size and colour is measured in a browser from your own examples, and tied 
 
 1. Put this folder in your project, at `.claude/skills/figma-design-system`, or where your agent looks for skills.
 2. Ask for it: "Draw my design system in Figma."
-3. The agent finds your tokens and examples, then says what it thinks each part is made of. Correct it and say yes: this is the part a browser can't tell it.
+3. The agent finds your tokens and examples, then says what it thinks each part is made of, and names the files it wrote for that. Correct it and say yes: this is the part a browser can't tell it.
 4. It writes a folder called `kit`, and tells you which tokens Figma can't hold, and why.
 5. Open the plugin in a new, empty Figma file, choose that folder, and press Draw.
 
 When the code changes, make the kit again and draw again in the same file. The plugin lists what differs and changes only that. What you changed or added in the file yourself stays.
 
 Anyone in the team can make it. Two kinds of computer draw the same letters a little differently, so the pictures may change with the computer. The rest of the kit changes only with the code.
+
+In a team, make it on your main branch only, after a merge: one person does, or your CI. It is one large file that names its commit, so git can't merge two that were made on two branches. If you have two, take either one and make it again.
 
 ## From Figma back to the code
 
