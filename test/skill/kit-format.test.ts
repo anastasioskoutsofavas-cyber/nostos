@@ -154,6 +154,43 @@ describe("a kit is refused", () => {
     expect(spoiled((k) => void (k.variables[2].value = "8"))).toEqual([expect.stringContaining("space/2")]);
   });
 
+  // A kit is a file in the project's git, and a merge or a hand can leave it like this. Figma would stop halfway through.
+  test("when a variable is linked, however far round, to itself", () => {
+    const round = (...links: [number, number][]) => spoiled((k) => links.forEach(([from, to]) => void (k.variables[from].value = { link: k.variables[to].key })));
+    expect(round([0, 0])).toEqual([expect.stringMatching(/^Colour light\/color\/brand is linked to itself\. Give it a value/)]);
+    const two = spoiled((k) => {
+      k.variables.push({ ...k.variables[2], key: "Size and type/space/3", name: "space/3", value: { link: k.variables[2].key } });
+      k.variables[2].value = { link: "Size and type/space/3" };
+    });
+    expect(two).toEqual([expect.stringMatching(/^Size and type\/space\/2 is linked to itself, by way of Size and type\/space\/3\./)]);
+  });
+
+  test("when a layer's size is words, or its direction a number", () => {
+    const given = (fields: Record<string, unknown>) => spoiled((k) => void Object.assign(frame(k).fields, Object.fromEntries(Object.entries(fields).map(([f, value]) => [f, { value, plain: "x" }]))));
+    expect(given({ paddingRight: "abc" })).toEqual([expect.stringMatching(/^Label, Theme=Light: label's paddingRight is "abc", which isn't a number\./)]);
+    expect(given({ paddingRight: null })).toEqual([expect.stringMatching(/paddingRight is null, which isn't a number\./)]);
+    expect(given({ layoutMode: "SIDEWAYS" })).toEqual([expect.stringMatching(/layoutMode is "SIDEWAYS"\. Figma takes HORIZONTAL or VERTICAL there\./)]);
+    expect(given({ layoutMode: 3 })).toEqual([expect.stringMatching(/layoutMode is 3\. Figma takes/)]);
+    expect(given({ paddingRight: 4, layoutMode: "VERTICAL", counterAxisAlignItems: "BASELINE" })).toEqual([]);
+  });
+
+  test("when a text style's size is words, but not when its line is the font's own", () => {
+    expect(spoiled((k) => void (k.textStyles[0].fields.fontSize = { value: "large", plain: "x" }))).toEqual([expect.stringMatching(/^The text style Body: fontSize is "large", which isn't a number\./)]);
+    expect(spoiled((k) => void (k.textStyles[0].fields.lineHeight = { value: "AUTO", plain: "x" }))).toEqual([]);
+  });
+
+  test("when a colour isn't one", () => {
+    const painted = (value: unknown) => spoiled((k) => void (frame(k).fills = [{ value, plain: "x" } as never]));
+    expect(painted("#fff")).toEqual([expect.stringMatching(/label's fill is "#fff", which isn't a colour: each of its r, g, b and a is a number from 0 to 1\./)]);
+    expect(painted({ r: 255, g: 0, b: 0, a: 1 })).toEqual([expect.stringMatching(/isn't a colour/)]);
+    expect(spoiled((k) => void (k.variables[0].value = { r: 1, g: 1 } as never))).toEqual([expect.stringMatching(/^Colour light\/color\/brand is .*isn't a colour/)]);
+  });
+
+  test("when a piece of it is missing, and says that rather than what stopped the check", () => {
+    const torn = [(k: Kit) => void delete (frame(k) as Partial<Layer>).fields, (k: Kit) => void delete (k.components[0] as Partial<Kit["components"][0]>).variants, (k: Kit) => void (k.variables[1] = null as never)];
+    for (const tear of torn) expect(spoiled(tear)).toEqual([expect.stringMatching(/^This kit is damaged: a piece of it is missing\. .*Make it again with the skill/)]);
+  });
+
   test.each<[string, (k: Kit) => void]>([
     ["a tie", (k) => void (frame(k).fields.paddingLeft = { value: 8, tie: "gone" })],
     ["a fill's tie", (k) => void (frame(k).fills = [{ value: { r: 0, g: 0, b: 0, a: 1 }, tie: "gone" }])],

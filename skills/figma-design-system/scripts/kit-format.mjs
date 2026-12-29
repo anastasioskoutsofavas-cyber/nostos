@@ -176,16 +176,53 @@ export function wrongSlots(part, tree) {
   return walk(tree);
 }
 
+/** What Figma takes where a field is said in its own words. Every other field but the font's name is a number. @type {Record<string, string[]>} */
+const WORDS = {
+  layoutMode: ["HORIZONTAL", "VERTICAL"],
+  primaryAxisAlignItems: ["MIN", "CENTER", "MAX", "SPACE_BETWEEN"],
+  counterAxisAlignItems: ["MIN", "CENTER", "MAX", "BASELINE"],
+  layoutSizingHorizontal: ["FILL"],
+  layoutSizingVertical: ["FILL"],
+  overflow: ["HIDDEN"],
+  strokeAlign: ["INSIDE", "OUTSIDE"],
+  textAlignHorizontal: ["LEFT", "CENTER", "RIGHT", "JUSTIFIED"],
+  textTruncation: ["ENDING"],
+  textCase: ["ORIGINAL", "UPPER", "LOWER", "TITLE", "SMALL_CAPS", "SMALL_CAPS_FORCED"],
+  textDecoration: ["NONE", "UNDERLINE", "STRIKETHROUGH"],
+};
+const isNumber = (/** @type {unknown} */ v) => typeof v === "number" && Number.isFinite(v);
+/** Whether a value is a colour Figma takes. @param {any} v */
+const isRgba = (v) => typeof v === "object" && v !== null && ["r", "g", "b", "a"].every((p) => isNumber(v[p]) && v[p] >= 0 && v[p] <= 1);
+const NO_COLOUR = "isn't a colour: each of its r, g, b and a is a number from 0 to 1.";
+/** What is wrong with a field's value, after its name; nothing when Figma takes it. @param {string} field @param {unknown} v @returns {string} */
+const wrongValue = (field, v) => {
+  const said = JSON.stringify(v) ?? "nothing";
+  if (WORDS[field]) return WORDS[field].includes(String(v)) ? "" : `is ${said}. Figma takes ${WORDS[field].join(", ").replace(/, ([^,]*)$/, " or $1")} there.`;
+  if (field === "fontFamily") return typeof v === "string" && v ? "" : `is ${said}, which isn't a font's name.`;
+  return isNumber(v) || (field === "lineHeight" && v === "AUTO") ? "" : `is ${said}, which isn't a number.`;
+};
+
 /** Whether a layer has this slot in it. @param {Layer} layer @param {string} name @returns {boolean} */
 const hasSlot = (layer, name) => (layer.kind === "slot" && layer.prop === name) || [layer.layers ?? [], ...Object.values(layer.slots ?? {})].flat().some((l) => hasSlot(l, name));
 
 /**
- * What is wrong with a kit, each in a sentence that names it: none when it can be drawn.
+ * What is wrong with a kit, each in a sentence that names it: none when it can be drawn. A kit is a file in the project's
+ * git, so a hand or a merge can leave anything in it.
  * @param {unknown} given
  * @param {string} [project] the project the file belongs to, when it already has one
  * @returns {string[]}
  */
 export function checkKit(given, project) {
+  try {
+    return problemsOf(given, project);
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e;
+    return ["This kit is damaged: a piece of it is missing. It may have been changed by hand, or in a merge. Make it again with the skill."];
+  }
+}
+
+/** @param {unknown} given @param {string} [project] @returns {string[]} */
+function problemsOf(given, project) {
   if (typeof given !== "object" || given === null || !("format" in given)) return ["This file isn't a kit: it has no format."];
   if (given.format !== FORMAT) return [`This kit is format ${given.format}, and this plugin reads format ${FORMAT}. ${Number(given.format) < FORMAT ? "Make the kit again with the skill as it is now." : "Get the newer plugin."}`];
   const missing = LISTS.filter((l) => !Array.isArray(/** @type {Record<string, unknown>} */ (given)[l]));
@@ -210,11 +247,29 @@ export function checkKit(given, project) {
     if (typeof v.value === "object" && "link" in v.value) {
       if (!variables.has(v.value.link)) problems.push(`${v.key} is linked to ${v.value.link}, which isn't in the kit.`);
     } else if (webs(v.value)) problems.push(`${v.key} is ${v.value}: Figma needs it as a plain number.`);
-    else if (typeof v.value !== KIND[v.type] || Number.isNaN(v.value)) problems.push(`${v.key} is ${v.value}, which isn't a ${v.type}.`);
+    else if (v.type === "COLOR" ? !isRgba(v.value) : typeof v.value !== KIND[v.type] || Number.isNaN(v.value)) problems.push(`${v.key} is ${JSON.stringify(v.value)}, which ${v.type === "COLOR" ? NO_COLOUR : `isn't a ${v.type}.`}`);
     // Figma offers a true or false everywhere and takes nothing else, so its scopes aren't read.
     const odd = v.type === "BOOLEAN" ? [] : v.scopes.filter((s) => !OFFERED[/** @type {keyof typeof OFFERED} */ (v.type)].includes(s));
     if (odd.length && v.type !== "BOOLEAN") problems.push(`${v.key} has ${odd.join(" and ")} in its scopes, and Figma offers ${CALLED[v.type]} only in ${OFFERED[v.type].join(", ")}.`);
     else if (v.type !== "BOOLEAN" && alone(v.scopes)) problems.push(`${v.key} has ${v.scopes.join(" and ")} in its scopes, and Figma doesn't take them together. Give it ${alone(v.scopes)} alone.`);
+  }
+  /** The variables already followed to their end. @type {Set<string>} */
+  const followed = new Set();
+  for (const v of kit.variables) {
+    /** @type {string[]} */
+    const way = [];
+    for (let key = v.key; !followed.has(key); ) {
+      if (way.includes(key)) {
+        const [first, ...by] = way.slice(way.indexOf(key));
+        problems.push(`${first} is linked to itself${by.length ? `, by way of ${by.join(" and ")}` : ""}. Give it a value.`);
+        break;
+      }
+      way.push(key);
+      const to = variables.get(key)?.value;
+      if (typeof to !== "object" || !("link" in to)) break;
+      key = to.link;
+    }
+    for (const key of way) followed.add(key);
   }
   const night = kit.themes.includes("Dark");
   const none = "and the kit has no dark theme.";
@@ -226,13 +281,15 @@ export function checkKit(given, project) {
   }
   if (!night) for (const v of kit.variables) if (v.collection === "Colour dark") problems.push(`${v.name} is in Colour dark, ${none}`);
 
-  /** @param {string} where @param {string} field @param {Value<unknown>} v */
-  const value = (where, field, v) => {
+  /** @param {string} where @param {string} field how it is called @param {Value<unknown>} v @param {string} [is] the field's own name, where it isn't a colour */
+  const value = (where, field, v, is) => {
+    const wrong = is ? wrongValue(is, v.value) : isRgba(v.value) ? "" : `is ${JSON.stringify(v.value)}, which ${NO_COLOUR}`;
     if (webs(v.value)) problems.push(`${where}: ${field} is ${v.value}. Figma needs it as a plain number.`);
+    else if (wrong) problems.push(`${where}: ${field} ${wrong}`);
     if (v.tie === undefined && !v.plain) problems.push(`${where}: ${field} is neither tied to a variable nor explained.`);
     if (v.tie !== undefined && !variables.has(v.tie)) problems.push(`${where}: ${field} is tied to ${v.tie}, which isn't in the kit.`);
   };
-  for (const s of kit.textStyles) for (const [f, v] of Object.entries(s.fields)) value(`The text style ${s.name}`, f, v);
+  for (const s of kit.textStyles) for (const [f, v] of Object.entries(s.fields)) value(`The text style ${s.name}`, f, v, f);
 
   /** The number a variable comes to, through its links. @param {string | undefined} key @param {number} [steps] @returns {number | undefined} */
   const numberOf = (key, steps = 0) => {
@@ -243,7 +300,7 @@ export function checkKit(given, project) {
 
   /** @param {string} where @param {Layer} layer @param {Prop[]} props */
   const walk = (where, layer, props) => {
-    for (const [f, v] of Object.entries(layer.fields)) value(where, `${layer.name}'s ${f}`, v);
+    for (const [f, v] of Object.entries(layer.fields)) value(where, `${layer.name}'s ${f}`, v, f);
     for (const v of layer.fills ?? []) {
       if (!("stops" in v)) {
         value(where, `${layer.name}'s fill`, v);
@@ -253,7 +310,7 @@ export function checkKit(given, project) {
       const places = v.stops.map((s) => s.at);
       if (places.length < 2 || places.some((at, i) => !(at >= (places[i - 1] ?? 0) && at <= 1))) problems.push(`${where}: ${layer.name}'s gradient has its colours at ${places.join(", ") || "no place"}. Figma takes two or more, in their order, from 0 to 1.`);
     }
-    for (const { colour, inside, ...s } of layer.shadows ?? []) for (const [f, v] of Object.entries({ ...s, colour })) value(where, `${layer.name}'s ${inside ? "inner " : ""}shadow's ${f}`, v);
+    for (const { colour, inside, ...s } of layer.shadows ?? []) for (const [f, v] of Object.entries({ ...s, colour })) value(where, `${layer.name}'s ${inside ? "inner " : ""}shadow's ${f}`, v, f === "colour" ? undefined : f);
     for (const v of layer.strokes ?? []) value(where, `${layer.name}'s line`, v);
     const seen = layer.fields.opacity;
     const given = numberOf(seen?.tie);

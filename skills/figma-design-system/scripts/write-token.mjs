@@ -12,9 +12,10 @@ import { sidesOf, toColour } from "./translate.mjs";
 /** One value in one line, in place of another, and the keys of the tokens that get it. @typedef {{ file: string, line: number, at: [number, number], from: string, to: string, keys: string[] }} Write */
 /** What is left for a person, and why. @typedef {{ keys: string[], why: string }} Left */
 /**
- * How a token that someone made could be written: a name for it, its value as its neighbours have theirs, and the last of
+ * How a token that someone made could be written: a name for it, its value as its neighbours have theirs, with what it is
+ * a colour `inside` where that is only three numbers, and the last of
  * those. What can't be told from the code is left out.
- * @typedef {{ keys: string[], now: Held, css?: string, text?: string, beside?: string }} Made
+ * @typedef {{ keys: string[], now: Held, css?: string, text?: string, inside?: string, beside?: string }} Made
  */
 
 const COMMENT = String.raw`/\*[\s\S]*?\*/`;
@@ -147,6 +148,12 @@ export function colourIn(code) {
   return { r: n(2, 255) / 255, g: n(5, 255) / 255, b: n(8, 255) / 255, a };
 }
 
+/** Whether a colour is only the three numbers of an hsl(), which is a colour nowhere but inside one. @param {string | undefined} code */
+const isBare = (code) => {
+  const m = PARTS.exec(code ?? "");
+  return Boolean(m && !m[1]);
+};
+
 /** A number as a person writes it. @param {number} n @param {number} most how many digits after the point */
 const short = (n, most) => String(Number(n.toFixed(most)) || 0);
 
@@ -259,7 +266,7 @@ export function planTokens(changes, kit, files) {
     const id = JSON.stringify([ownName(key), text ?? value]);
     const both = made.get(id);
     if (both) both.keys.push(key);
-    else made.set(id, { keys: [key], now: value, ...(css ? { css } : {}), ...(text ? { text } : {}), ...(it.near ? { beside: `${it.near.css}${place && !place.byBuild ? ` in ${where(place)}` : ""}` } : {}) });
+    else made.set(id, { keys: [key], now: value, ...(css ? { css } : {}), ...(text ? { text } : {}), ...(isBare(text) ? { inside: "hsl()" } : {}), ...(it.near ? { beside: `${it.near.css}${place && !place.byBuild ? ` in ${where(place)}` : ""}` } : {}) });
   }
   for (const { key } of changes) {
     const token = tokens.get(key);
@@ -305,7 +312,8 @@ const cssName = (name) => {
 };
 /**
  * What a token that someone made could be called in the code, and how its value would be written there: as those of its
- * group are, whose names start most as its does. A colour can be written as any other is.
+ * group are, whose names start most as its does. Where none does, a colour is written as most of the others are: three
+ * numbers alone are a colour only where the code puts an hsl() round them.
  * @param {string} key @param {Held} now @param {Pick<Kit, "variables">} kit @returns {{ css?: string, text?: string, near?: Variable }}
  */
 function named(key, now, kit) {
@@ -318,7 +326,10 @@ function named(key, now, kit) {
   const text = () => {
     if (isTie(now)) return isOwn(now.tie) ? cssName(ownName(now.tie)) : kit.variables.find((t) => t.key === now.tie)?.css;
     const as = (/** @type {Variable[]} */ all) => all.map((t) => inNotation(String(t.code), typeof t.value === "object" && "link" in t.value ? null : t.value, now)).find((t) => t !== undefined);
-    return as([...near].reverse()) ?? (isColour(now) ? as(group) ?? colourAs("#000000", now) : undefined);
+    if (near.length || !isColour(now)) return as([...near].reverse()) ?? (isColour(now) ? colourAs("#000000", now) : undefined);
+    const own = group.filter((t) => colourIn(String(t.code)));
+    const [bare, whole] = [own.filter((t) => isBare(String(t.code))), own.filter((t) => !isBare(String(t.code)))];
+    return as(bare.length > whole.length ? bare : whole) ?? colourAs("#000000", now);
   };
   const written = text();
   return {

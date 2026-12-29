@@ -196,6 +196,21 @@ describe("which line a token's new value goes in", () => {
     expect(plan([["Colour light/brand", { tie: "own/Colour light/sun" }]]).left[0]).toMatch(/^Colour light\/brand: it is tied to a token the code doesn't have/);
   });
 
+  // The first colour of a real project was a bare triple, and a new one written like it was no colour where it was used.
+  test("a new colour that no other is called like is written as most of the project's are, and says how three bare numbers are used", () => {
+    const [bare, whole] = [token("Colour light/danger", hex("#dc2626"), "0 72.2% 50.6%"), token("Colour light/leaf", hex("#16a34a"), "#16a34a")];
+    const more = (...all: Variable[]) => planTokens([{ key: "own/Colour light/zone", now: hex("#0d9488") }], { variables: all } as Kit, new Map()).made[0];
+    expect(more(bare, whole, token("Colour light/sea", hex("#0ea5e9"), "oklch(0.6847 0.1479 237.32)"))).toMatchObject({ css: "--zone", text: "#0d9488" });
+    expect(more(bare, whole)).toMatchObject({ text: "#0d9488" });
+    expect(more(bare)).toEqual({ keys: ["own/Colour light/zone"], now: hex("#0d9488"), css: "--zone", text: "174.67 83.85% 31.57%", inside: "hsl()" });
+    // One that is called like it says more than all the others do.
+    const named = planTokens([{ key: "own/Colour light/danger/soft", now: hex("#0d9488") }], { variables: [whole, token("Colour light/sky", hex("#0ea5e9"), "#0ea5e9"), bare] } as Kit, new Map()).made[0];
+    expect(named).toMatchObject({ css: "--danger-soft", text: "174.67 83.85% 31.57%", inside: "hsl()" });
+    // What shows of a colour can't be said in three bare numbers.
+    expect(more(bare, token("Colour light/rust", hex("#b45309"), "26 90.5% 37.1%"))).toHaveProperty("inside");
+    expect(planTokens([{ key: "own/Colour light/zone", now: hex("#0d948880") }], { variables: [bare] } as Kit, new Map()).made[0].text).toBe("#0d948880");
+  });
+
   test("what is written is that value alone", () => {
     const files = new Map([["src/tokens.css", CSS]]);
     const { writes } = planTokens([{ key: "Size and type/gap", now: 10 }, { key: "Colour light/brand", now: hex("#0d9488") }], KIT, files);
