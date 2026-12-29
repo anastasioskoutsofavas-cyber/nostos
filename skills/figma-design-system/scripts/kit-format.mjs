@@ -85,6 +85,9 @@ const THEMES = [["Light"], ["Light", "Dark"]];
  */
 
 const LISTS = /** @type {const} */ (["chosenFonts", "variables", "skipped", "textStyles", "components", "examples"]);
+const COLLECTIONS = ["Colour light", "Colour dark", "Size and type"];
+const LEVELS = ["Atoms", "Molecules", "Organisms"];
+const LAYERS = ["frame", "text", "shape", "copy", "slot"];
 const KIND = { COLOR: "object", FLOAT: "number", STRING: "string", BOOLEAN: "boolean" };
 
 /** The colours a theme's looks are shown on and labelled in, by their keys. @param {Pick<Kit, "ground">} kit @param {string} theme */
@@ -99,7 +102,7 @@ export const OFFERED = {
   FLOAT: ["ALL_SCOPES", "TEXT_CONTENT", "WIDTH_HEIGHT", "GAP", "CORNER_RADIUS", "STROKE_FLOAT", "OPACITY", "COLOR_OPACITY", "EFFECT_FLOAT", "FONT_WEIGHT", "FONT_SIZE", "LINE_HEIGHT", "LETTER_SPACING", "PARAGRAPH_SPACING", "PARAGRAPH_INDENT"],
   STRING: ["ALL_SCOPES", "TEXT_CONTENT", "FONT_FAMILY", "FONT_STYLE"],
 };
-const CALLED = { COLOR: "a colour", FLOAT: "a number", STRING: "words" };
+const CALLED = { COLOR: "a colour", FLOAT: "a number", STRING: "words", BOOLEAN: "true or false" };
 /** The one of these places that stands for others of them, or is there twice: Figma refuses them together. */
 const alone = (/** @type {string[]} */ scopes) =>
   scopes.length < 2 ? undefined
@@ -235,6 +238,14 @@ function problemsOf(given, project) {
 
   /** @type {string[]} */
   const problems = [];
+  /** @param {string} what @param {unknown} v */
+  const words = (what, v) => void (typeof v !== "string" && problems.push(`${what} is ${JSON.stringify(v) ?? "nothing"}, which isn't words.`));
+  for (const f of /** @type {const} */ (["project", "version", "commit"])) words(`This kit's ${f}`, kit[f]);
+  for (const t of [...kit.variables, ...kit.textStyles, ...kit.components, ...kit.examples]) {
+    words(`${t.name}'s key`, t.key);
+    words(`${t.key}'s name`, t.name);
+  }
+  for (const t of [...kit.variables, ...kit.components]) words(`${t.name}'s description`, t.about);
   const variables = byKey(kit.variables, problems);
   const styles = byKey(kit.textStyles, problems);
   const parts = byKey(kit.components, problems);
@@ -243,10 +254,22 @@ function problemsOf(given, project) {
   const lost = kit.themes.flatMap((theme) => Object.values(standsOn({ ground: kit.ground ?? {} }, theme))).filter((key) => !variables.has(key));
   for (const name of new Set(lost.map((key) => key.slice(key.indexOf("/") + 1)))) problems.push(`The parts are shown on a paper and in an ink (ground), and ${name} isn't a colour in the kit.`);
   if (!kit.textStyles.length) problems.push("The kit has no text style, and the names on the page are written in one. Add a part with words in it.");
+  /** What a tie or a link names has to be there, and of the kind that is needed: Figma stops at any other. @param {string} says @param {string} key @param {Variable["type"]} type */
+  const leads = (says, key, type) => {
+    const to = variables.get(key);
+    if (!to) problems.push(`${says} ${key}, which isn't in the kit.`);
+    else if (to.type !== type) problems.push(`${says} ${key}, which is ${CALLED[to.type]}. It has to be ${CALLED[type]}.`);
+  };
+  /** @type {Map<string, string>} */
+  const named = new Map();
   for (const v of kit.variables) {
-    if (typeof v.value === "object" && "link" in v.value) {
-      if (!variables.has(v.value.link)) problems.push(`${v.key} is linked to ${v.value.link}, which isn't in the kit.`);
-    } else if (webs(v.value)) problems.push(`${v.key} is ${v.value}: Figma needs it as a plain number.`);
+    if (!COLLECTIONS.includes(v.collection)) problems.push(`${v.key}'s collection is ${JSON.stringify(v.collection) ?? "nothing"}. It has to be Colour light, Colour dark or Size and type.`);
+    if (/[.{}]/.test(v.name)) problems.push(`${v.key} has the name ${v.name}, and Figma takes no ".", "{" or "}" in one.`);
+    const full = `${v.collection}/${v.name}`;
+    if ((named.get(full) ?? v.key) !== v.key) problems.push(`${v.collection} has two variables named ${v.name}.`);
+    named.set(full, v.key);
+    if (typeof v.value === "object" && "link" in v.value) leads(`${v.key} is linked to`, v.value.link, v.type);
+    else if (webs(v.value)) problems.push(`${v.key} is ${v.value}: Figma needs it as a plain number.`);
     else if (v.type === "COLOR" ? !isRgba(v.value) : typeof v.value !== KIND[v.type] || Number.isNaN(v.value)) problems.push(`${v.key} is ${JSON.stringify(v.value)}, which ${v.type === "COLOR" ? NO_COLOUR : `isn't a ${v.type}.`}`);
     // Figma offers a true or false everywhere and takes nothing else, so its scopes aren't read.
     const odd = v.type === "BOOLEAN" ? [] : v.scopes.filter((s) => !OFFERED[/** @type {keyof typeof OFFERED} */ (v.type)].includes(s));
@@ -286,10 +309,16 @@ function problemsOf(given, project) {
     const wrong = is ? wrongValue(is, v.value) : isRgba(v.value) ? "" : `is ${JSON.stringify(v.value)}, which ${NO_COLOUR}`;
     if (webs(v.value)) problems.push(`${where}: ${field} is ${v.value}. Figma needs it as a plain number.`);
     else if (wrong) problems.push(`${where}: ${field} ${wrong}`);
-    if (v.tie === undefined && !v.plain) problems.push(`${where}: ${field} is neither tied to a variable nor explained.`);
-    if (v.tie !== undefined && !variables.has(v.tie)) problems.push(`${where}: ${field} is tied to ${v.tie}, which isn't in the kit.`);
+    /** @type {unknown} */
+    const why = v.plain;
+    if (v.tie !== undefined) leads(`${where}: ${field} is tied to`, v.tie, !is ? "COLOR" : is === "fontFamily" ? "STRING" : "FLOAT");
+    else if (!why) problems.push(`${where}: ${field} is neither tied to a variable nor explained.`);
+    else if (typeof why !== "string") problems.push(`${where}: ${field} is explained by ${JSON.stringify(why)}, which isn't words.`);
   };
-  for (const s of kit.textStyles) for (const [f, v] of Object.entries(s.fields)) value(`The text style ${s.name}`, f, v, f);
+  for (const s of kit.textStyles) {
+    for (const f of /** @type {const} */ (["fontFamily", "fontSize", "fontWeight", "lineHeight"])) if (!s.fields[f]) problems.push(`The text style ${s.name} has no ${f}.`);
+    for (const [f, v] of Object.entries(s.fields)) value(`The text style ${s.name}`, f, v, f);
+  }
 
   /** The number a variable comes to, through its links. @param {string | undefined} key @param {number} [steps] @returns {number | undefined} */
   const numberOf = (key, steps = 0) => {
@@ -300,7 +329,13 @@ function problemsOf(given, project) {
 
   /** @param {string} where @param {Layer} layer @param {Prop[]} props */
   const walk = (where, layer, props) => {
+    if (!LAYERS.includes(layer.kind)) problems.push(`${where}: ${layer.name} is a "${layer.kind}". It has to be a frame, text, shape, copy or slot.`);
     for (const [f, v] of Object.entries(layer.fields)) value(where, `${layer.name}'s ${f}`, v, f);
+    if (layer.fields.counterAxisAlignItems?.value === "BASELINE" && layer.fields.layoutMode?.value === "VERTICAL") problems.push(`${where}: ${layer.name} sets its layers on one line of writing (BASELINE), and stacks them. Figma takes that only in a row.`);
+    if (layer.words !== undefined) words(`${where}: ${layer.name}'s text`, layer.words);
+    for (const [n, said] of Object.entries(layer.set ?? {})) words(`${where}: ${layer.name}'s ${n}`, said);
+    if (layer.kind === "text" && layer.style === undefined && !(layer.fields.fontFamily && layer.fields.fontWeight)) problems.push(`${where}: ${layer.name} has no text style, and no fontFamily or fontWeight of its own.`);
+    if (layer.kind === "shape" && !/^\s*<svg[\s>]/.test(layer.path ?? "")) problems.push(`${where}: ${layer.name}'s drawing isn't one: it has to be an <svg>.`);
     for (const v of layer.fills ?? []) {
       if (!("stops" in v)) {
         value(where, `${layer.name}'s fill`, v);
@@ -310,7 +345,8 @@ function problemsOf(given, project) {
       const places = v.stops.map((s) => s.at);
       if (places.length < 2 || places.some((at, i) => !(at >= (places[i - 1] ?? 0) && at <= 1))) problems.push(`${where}: ${layer.name}'s gradient has its colours at ${places.join(", ") || "no place"}. Figma takes two or more, in their order, from 0 to 1.`);
     }
-    for (const { colour, inside, ...s } of layer.shadows ?? []) for (const [f, v] of Object.entries({ ...s, colour })) value(where, `${layer.name}'s ${inside ? "inner " : ""}shadow's ${f}`, v, f === "colour" ? undefined : f);
+    for (const s of layer.shadows ?? []) for (const f of /** @type {const} */ (["x", "y", "blur", "spread", "colour"])) if (!s[f]) problems.push(`${where}: ${layer.name}'s shadow has no ${f}.`);
+    for (const { colour, inside, ...s } of (layer.shadows ?? []).filter((s) => s.colour)) for (const [f, v] of Object.entries({ ...s, colour })) value(where, `${layer.name}'s ${inside ? "inner " : ""}shadow's ${f}`, v, f === "colour" ? undefined : f);
     for (const v of layer.strokes ?? []) value(where, `${layer.name}'s line`, v);
     const seen = layer.fields.opacity;
     const given = numberOf(seen?.tie);
@@ -356,6 +392,8 @@ function problemsOf(given, project) {
   for (const c of kit.components) {
     const looks = new Set();
     problems.push(...wrongKey(c));
+    for (const p of c.props) if (p.default !== undefined) words(`${c.name}'s ${p.name}`, p.default);
+    if (!LEVELS.includes(c.level)) problems.push(`${c.name}'s level is ${JSON.stringify(c.level) ?? "nothing"}. It has to be Atoms, Molecules or Organisms.`);
     const odd = c.variants.find((v) => gives(v) !== gives(c.variants[0]));
     if (odd) problems.push(`${c.name}'s looks don't all give the same properties: one is ${lookName(odd.look)}, another ${lookName(c.variants[0].look)}. Figma can't read such a part.`);
     // The same in each look, and said once.
@@ -371,6 +409,7 @@ function problemsOf(given, project) {
     }
   }
   for (const e of kit.examples) {
+    if (e.theme !== "Light" && e.theme !== "Dark") problems.push(`The example ${e.name}'s theme is ${JSON.stringify(e.theme) ?? "nothing"}. It has to be Light or Dark.`);
     if (!night && e.theme === "Dark") problems.push(`The example ${e.name} is a dark one, ${none}`);
     walk(`The example ${e.name}`, e.tree, []);
   }

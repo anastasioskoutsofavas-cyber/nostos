@@ -64,7 +64,7 @@ figma.ui.onmessage = async (message: Asked) => {
       try {
         given = JSON.parse(message.kit);
       } catch {
-        throw new Error("This file isn't a kit. Choose the kit.json that the skill wrote.");
+        throw new Error("This file isn't a kit, or a merge has damaged it. Choose the kit.json that the skill wrote, or make it again with the skill.");
       }
       const changes = await plan(given);
       kit = given;

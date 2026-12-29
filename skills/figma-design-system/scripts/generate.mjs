@@ -495,6 +495,16 @@ function lastKit(out) {
   }
 }
 
+/** Whether a file is a kit that lost some of itself, as in a merge, and not something else by that name. @param {string} file */
+function isTorn(file) {
+  if (!existsSync(file)) return false;
+  try {
+    return "format" in Object(JSON.parse(readFileSync(file, "utf8")));
+  } catch {
+    return true;
+  }
+}
+
 /** Stops when a folder holds other work: only one that is empty, or has a kit in it, takes the next. @param {string} out */
 export function roomFor(out) {
   let there = resolve(out);
@@ -505,6 +515,7 @@ export function roomFor(out) {
     throw new Error(`The kit can't be written in ${out}: ${there} takes no files from you. Name another folder as "out" in the settings. Nothing was written.`);
   }
   if (!existsSync(out) || lastKit(out)) return;
+  if (isTorn(join(out, "kit.json"))) throw new Error(`${join(out, "kit.json")} is damaged: a merge or a hand can leave it like that. Take it back from git, or delete it, and make the kit again. Nothing was written.`);
   const others = readdirSync(out).filter((f) => !/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/.test(f));
   if (others.length) throw new Error(`${out} holds other files (${others.slice(0, 3).join(", ")}${others.length > 3 ? " and more" : ""}). Name a folder of the kit's own as "out" in the settings. Nothing was written.`);
 }

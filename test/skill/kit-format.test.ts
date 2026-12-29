@@ -171,7 +171,8 @@ describe("a kit is refused", () => {
     expect(given({ paddingRight: null })).toEqual([expect.stringMatching(/paddingRight is null, which isn't a number\./)]);
     expect(given({ layoutMode: "SIDEWAYS" })).toEqual([expect.stringMatching(/layoutMode is "SIDEWAYS"\. Figma takes HORIZONTAL or VERTICAL there\./)]);
     expect(given({ layoutMode: 3 })).toEqual([expect.stringMatching(/layoutMode is 3\. Figma takes/)]);
-    expect(given({ paddingRight: 4, layoutMode: "VERTICAL", counterAxisAlignItems: "BASELINE" })).toEqual([]);
+    expect(given({ paddingRight: 4, layoutMode: "HORIZONTAL", counterAxisAlignItems: "BASELINE" })).toEqual([]);
+    expect(given({ layoutMode: "VERTICAL", counterAxisAlignItems: "BASELINE" })).toEqual([expect.stringMatching(/label sets its layers on one line of writing \(BASELINE\), and stacks them\. Figma takes that only in a row\./)]);
   });
 
   test("when a text style's size is words, but not when its line is the font's own", () => {
@@ -189,6 +190,46 @@ describe("a kit is refused", () => {
   test("when a piece of it is missing, and says that rather than what stopped the check", () => {
     const torn = [(k: Kit) => void delete (frame(k) as Partial<Layer>).fields, (k: Kit) => void delete (k.components[0] as Partial<Kit["components"][0]>).variants, (k: Kit) => void (k.variables[1] = null as never)];
     for (const tear of torn) expect(spoiled(tear)).toEqual([expect.stringMatching(/^This kit is damaged: a piece of it is missing\. .*Make it again with the skill/)]);
+  });
+
+  // Each of these is right by itself, and the two don't go together: Figma would take the page down to there and stop.
+  test("when a layer or a variable is tied to one of another kind", () => {
+    const colour = "Colour light/color/brand", number = "Size and type/space/2";
+    expect(spoiled((k) => void (frame(k).fields.paddingLeft = { value: 8, tie: colour }))).toEqual([expect.stringMatching(/^Label, Theme=Light: label's paddingLeft is tied to Colour light\/color\/brand, which is a colour\. It has to be a number\./)]);
+    expect(spoiled((k) => void (frame(k).fills = [{ value: { r: 0, g: 0, b: 0, a: 1 }, tie: number }]))).toEqual([expect.stringMatching(/label's fill is tied to Size and type\/space\/2, which is a number\. It has to be a colour\./)]);
+    expect(spoiled((k) => void (k.textStyles[0].fields.fontFamily = { value: "Inter", tie: number }))).toEqual([expect.stringMatching(/fontFamily is tied to Size and type\/space\/2, which is a number\. It has to be words\./)]);
+    expect(spoiled((k) => void (k.variables[2].value = { link: colour }))).toEqual([expect.stringMatching(/^Size and type\/space\/2 is linked to Colour light\/color\/brand, which is a colour\. It has to be a number\./)]);
+  });
+
+  test("when a part's level, a layer's kind or a variable's collection is none that there is", () => {
+    expect(spoiled((k) => void (k.variables[2].collection = "Sizes" as never))).toEqual([expect.stringMatching(/^Size and type\/space\/2's collection is "Sizes"\. It has to be Colour light, Colour dark or Size and type\./)]);
+    expect(spoiled((k) => void (k.components[0].level = "Atom" as never))).toEqual([expect.stringMatching(/^Label's level is "Atom"\. It has to be Atoms, Molecules or Organisms\./)]);
+    expect(spoiled((k) => void (frame(k).kind = "box" as never))).toEqual([expect.stringMatching(/^Label, Theme=Light: label is a "box"\. It has to be a frame, text, shape, copy or slot\./)]);
+  });
+
+  test("when what a layer says isn't words, its own or a copy's", () => {
+    expect(spoiled((k) => void (frame(k).layers![0].words = 12 as never))).toEqual([expect.stringMatching(/^Label, Theme=Light: .*'s text is 12, which isn't words\./)]);
+    expect(spoiled((k) => void (frame(k, 1).layers![0].set = { Words: ["a"] as never }))).toEqual([expect.stringMatching(/^Card, Theme=Light: label's Words is \["a"\], which isn't words\./)]);
+    expect(spoiled((k) => void (k.components[0].props[0].default = 3 as never))).toEqual([expect.stringMatching(/^Label's Words is 3, which isn't words\./)]);
+  });
+
+  test("when a name isn't words, or one that Figma takes for no variable, or for two", () => {
+    expect(spoiled((k) => void (k.variables[2].name = 2 as never))).toEqual([expect.stringMatching(/^Size and type\/space\/2's name is 2, which isn't words\./)]);
+    expect(spoiled((k) => void (k.variables[2].name = "space.2"))).toEqual([expect.stringMatching(/^Size and type\/space\/2 has the name space\.2, and Figma takes no "\.", "\{" or "\}" in one\./)]);
+    expect(spoiled((k) => void k.variables.push({ ...k.variables[2], key: "Size and type/other" }))).toEqual([expect.stringMatching(/^Size and type has two variables named space\/2\./)]);
+    expect(spoiled((k) => void (k.components[0].about = 4 as never))).toEqual([expect.stringMatching(/^Label's description is 4, which isn't words\./)]);
+    expect(spoiled((k) => void k.variables.push({ ...k.variables[2], key: 7 as never, name: "space/7" }))).toEqual([expect.stringMatching(/^space\/7's key is 7, which isn't words\./)]);
+    expect(spoiled((k) => void (k.examples[0].theme = "Dusk" as never))).toEqual([expect.stringMatching(/^The example .*'s theme is "Dusk"\. It has to be Light or Dark\./)]);
+    expect(spoiled((k) => void (k.commit = undefined as never))).toEqual([expect.stringMatching(/^This kit's commit is nothing, which isn't words\./)]);
+  });
+
+  test("when a piece of a style, a shadow or a drawing is missing, by its name", () => {
+    const plain = (value: number) => ({ value, plain: "x" });
+    expect(spoiled((k) => void delete (k.textStyles[0].fields as Record<string, unknown>).fontWeight)).toEqual([expect.stringMatching(/^The text style Body has no fontWeight\./)]);
+    expect(spoiled((k) => void (frame(k).shadows = [{ x: plain(0), y: plain(1), spread: plain(0), colour: { value: { r: 0, g: 0, b: 0, a: 1 }, plain: "x" } } as never]))).toEqual([expect.stringMatching(/^Label, Theme=Light: label's shadow has no blur\./)]);
+    expect(spoiled((k) => void delete frame(k).layers![0].style)).toEqual([expect.stringMatching(/^Label, Theme=Light: .* has no text style, and no fontFamily or fontWeight of its own\./)]);
+    expect(spoiled((k) => void frame(k).layers!.push({ name: "icon", kind: "shape", fields: {}, path: "not a drawing" }))).toEqual([expect.stringMatching(/^Label, Theme=Light: icon's drawing isn't one: it has to be an <svg>\./)]);
+    expect(spoiled((k) => void (frame(k).fields.paddingLeft = { value: 3, plain: 3 as never }))).toEqual([expect.stringMatching(/label's paddingLeft is explained by 3, which isn't words\./)]);
   });
 
   test.each<[string, (k: Kit) => void]>([
