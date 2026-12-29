@@ -140,6 +140,33 @@ test("what is pressed before its script has come happens once it has", async ({ 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
+for (const [part, opens] of [["dialog", "dialog"], ["alert-dialog", "alertdialog"], ["popover", "dialog"], ["menu", "menu"]] as const) test(`${part}: pressed before its script has come, it opens once it has`, async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "It holds a page back that has a script on its way, so nothing can be pressed there yet.");
+  let go = () => {};
+  const held = new Promise<void>((r) => { go = r; });
+  await page.context().route("**/assets/hydrate*.js", async (route) => { await held; await route.fallback(); });
+  await page.goto(at(`${part}/`));
+  await page.locator(".stage [aria-haspopup]").first().click();
+  await expect(page.getByRole(opens)).toHaveCount(0);
+  go();
+  await expect(page.getByRole(opens)).toBeVisible();
+  // Once, and not opened and closed again.
+  await page.waitForTimeout(500);
+  await expect(page.getByRole(opens)).toBeVisible();
+});
+
+test("on a phone the Storybook and the code are at hand under every page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["", "dialog/"]) {
+    await page.goto(at(path));
+    for (const [name, address] of [["Storybook", "/nostos/storybook/"], ["GitHub", "https://github.com/anastasioskoutsofavas-cyber/nostos"]] as const) {
+      const link = page.getByRole("contentinfo").getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", address);
+    }
+  }
+});
+
 test("on a phone the bar waits behind one button", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(at(""));

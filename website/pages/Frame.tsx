@@ -29,7 +29,7 @@ export const Index = ({ site, at }: { site: Site; at?: string }) => (
 );
 const Foot = () => (
   <footer className="foot grid">
-    <p>Nostos, <span lang="el">νόστος</span>: coming home</p>
+    <p>Nostos, <span lang="el">νόστος</span>: coming home. The parts at work are in its <a href={storybook()} {...out}>Storybook</a>, the code is on <a href={GITHUB} {...out}>GitHub</a>.</p>
     <p>Made by <a href="/">Tasos Koutsofavas</a>, AI-first Design Engineer. <a href="/work/nostos/">How it was made</a></p>
     <p>Built on <a href={BASE_UI} {...out}>Base UI</a>, set in Inter. MIT licence. Not affiliated with Figma or Base UI.</p>
   </footer>

@@ -5,7 +5,7 @@ import { BASE, ORIGIN } from "../../website/address.ts";
 import { dist, fileAt } from "../../website/files.ts";
 import { expect, at, paths, site, test, wakeAll } from "./site.ts";
 
-for (const path of paths) test(`${path || "the first page"} comes alive as it was drawn, and fits`, async ({ page, browserName }) => {
+for (const path of [...paths, "404.html"]) test(`${path || "the first page"} comes alive as it was drawn, and fits`, async ({ page, browserName }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -39,6 +39,20 @@ for (const path of paths) test(`${path || "the first page"} comes alive as it wa
     }
     await page.evaluate(() => localStorage.clear());
   }
+});
+
+test("an address with nothing at it says so in Nostos' own words, and leads to every part", async ({ page, complaints }) => {
+  expect((await page.goto(at("nope/deeper/")))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "There is nothing here" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "The tokens and all the parts" }).getByRole("link")).toHaveCount(site.families.length + site.numbers.parts);
+  // It isn't a page of its own: nobody should find it by searching.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.locator('link[rel="canonical"], meta[property="og:url"]')).toHaveCount(0);
+  await page.getByRole("link", { name: "Dialog", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dialog" })).toBeVisible();
+  // The one thing the browser may say is that the address has nothing at it.
+  for (const said of complaints) expect(said).toContain("404");
+  complaints.length = 0;
 });
 
 test.describe("without scripts", () => {

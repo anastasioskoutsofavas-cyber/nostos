@@ -2,6 +2,7 @@
 //   node website/build.ts
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build, type InlineConfig, type Rollup } from "vite";
 import { BASE } from "./address.ts";
@@ -41,7 +42,7 @@ const named = (test: RegExp) => { const all = script.filter((f) => test.test(f.f
 const files: Files = { script: BASE + script.find((f) => f.type === "chunk" && f.isEntry)!.fileName, style: named(/\.css$/), font: named(/inter[^/]*\.woff2$/), version };
 const { render } = (await import(pathToFileURL(`${drawing}/site.js`).href)) as { render: (site: ReturnType<typeof read>, files: Files) => Promise<Drawn[]> };
 const pages = await render(read(), files);
-for (const { path, html } of pages) { mkdirSync(`${dist}/${path}`, { recursive: true }); writeFileSync(`${dist}/${path}index.html`, html); }
+for (const { file, html } of pages) { mkdirSync(dirname(`${dist}/${file}`), { recursive: true }); writeFileSync(`${dist}/${file}`, html); }
 
 // The pictures the pages name, under the names the drawing gave them; the script needs none of them.
 for (const file of readdirSync(`${drawing}/assets`)) if (/\.(webp|png|mp4)$/.test(file)) cpSync(`${drawing}/assets/${file}`, `${dist}/assets/${file}`);
