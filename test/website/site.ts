@@ -18,7 +18,7 @@ export async function serve(page: Page, asked: string[] = []) {
     if (url.protocol === "blob:") return route.continue();
     const found = url.origin === ORIGIN ? fileAt(url.pathname) : undefined;
     asked.push(url.origin === ORIGIN ? url.pathname : url.href);
-    if (!found) return route.fulfill({ status: 404 });
+    if (!found) return route.fulfill({ status: 404, ...(route.request().resourceType() === "document" ? { path: `${dist}404.html`, contentType: "text/html; charset=utf-8" } : {}) });
     const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range ?? "");
     if (!range) return route.fulfill({ path: found.file, contentType: found.type, headers: { "accept-ranges": "bytes" } });
     const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), found.size - 1) : found.size - 1;
