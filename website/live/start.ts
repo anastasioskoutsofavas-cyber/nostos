@@ -24,12 +24,12 @@ async function wake(el: HTMLElement) {
   const there = await Promise.all([import("./hydrate.ts"), load[el.dataset.live as Name]().then(async (piece) => { await piece.ready?.(props); return piece.default; })]).catch(() => undefined);
   // Lost on the way, as the browser says itself: it is asked for again at the next press, or when the connection is back.
   if (!there) return void begun.delete(el);
+  // What was pressed while its script was on its way.
+  let early: Element | undefined;
   there[0].hydrate(el, there[1], props, () => {
     el.dataset.on = "";
-    // What was pressed while its script was on its way.
-    const early = window.nostosEarly;
-    if (early && el.contains(early)) { window.nostosEarly = undefined; early.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); }
-  });
+    if (window.nostosEarly && el.contains(window.nostosEarly)) { early = window.nostosEarly; window.nostosEarly = undefined; }
+  }, () => early?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
 }
 const near = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) void wake(e.target as HTMLElement); }, { rootMargin: "400px" });
 document.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => near.observe(el));

@@ -3,7 +3,7 @@
 import { createReadStream } from "node:fs";
 import { createServer } from "node:http";
 import { BASE } from "./address.ts";
-import { fileAt } from "./files.ts";
+import { dist, fileAt } from "./files.ts";
 
 const port = Number(process.argv[2] ?? 4500);
 
@@ -11,7 +11,7 @@ createServer((request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
   if (!pathname.startsWith(BASE)) return response.writeHead(302, { location: BASE }).end();
   const found = fileAt(pathname);
-  if (!found) return response.writeHead(404, { "content-type": "text/plain" }).end("There is nothing here.");
+  if (!found) return createReadStream(`${dist}404.html`).pipe(response.writeHead(404, { "content-type": "text/html; charset=utf-8" }));
   // Safari plays a film only from a server that can give it in pieces.
   const { file, size, type } = found, range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
   const [start, end] = range ? [Number(range[1]), range[2] ? Math.min(Number(range[2]), size - 1) : size - 1] : [0, size - 1];
